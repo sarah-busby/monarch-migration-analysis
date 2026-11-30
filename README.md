@@ -1,18 +1,20 @@
-# monarch-migration-analysis
+# Monarch Migration Analysis
 This repository analyzes shifting trends in eastern monarch migration patterns over time. It specifically explores temperature's affect on migration timing.
 
+Link to published analysis: https://sarah-busby.github.io/monarch-migration-analysis/reports/monarch-analysis.html
 
 ## Repository structure
 ```         
 .
 ├── README.md
 ├── _quarto.yml # tells Quarto to render your blog post into docs/
-├── docs/       # rendered blog post, published with GitHub Pages
-├── output/     # cleaned data and other intermediate files
+├── images/     # Thumbnail
+├── docs/       # Rendered blog post, published with GitHub Pages
+├── output/     # Cleaned data and other intermediate files
 ├── R/          # R scripts with function definitions
-├── reports/
+├── reports/    # Main analysis
 |   └── monarch-analysis.qmd
 └── .gitignore/
-    └── data/   # raw input data and metadata
-        └── 
+    └── data/   # Raw input data and metadata
 ```
+

@@ -1,17 +1,54 @@
 ---
-title: "Monarch Migration"
-description: "Exploring temperature as a driver for shifting monarch migration patterns" 
+title: "Monitoring Monarch Migration"
+description: "Exploring temperature as a driver for changing monarch migration patterns through citizen science data" 
 date: 11-29-2026
 author:
     - name: Sarah Busby
       url: https://sarah-busby.github.io
       affiliation: Master of Environmental Data Science Program @ The Bren School
       affiliation-url: https://ucsb-meds.github.io
+image: ../images/usfws-monarch-butterfly-roost-medium.jpg
+bibliography: references.bib
 ---
+
+![Monarch butterfly roost, Jessica Bolser/USFWS, Public Domain, https://www.fws.gov/media/monarch-butterfly-roost](../images/usfws-monarch-butterfly-roost-medium.jpg)
 
 ## Background
 
+Explored in cape may observation [@culbertson2021longterm]. In their paper, they found the NE average september-october temperature to
+
 ## Intro research question/analysis
+
+Researchers and monitoring groups have noticed a shift in peak migration
+
+## Summary of model variables and relationships (DAG)
+
+```{mermaid}
+flowchart LR
+  A{Average temperature} --> B{Time of fall migration}
+  C(Year) --> A
+  A --> D(Precipitation)
+  D --> B
+  D --> E(Flower presence)
+  E --> B
+  A --> E
+  F[Region] --> A
+  F --> B
+  G(Pesticide use) --> E
+```
+
+Based on previous work, I will be using NE average September/October temperature as a predictor for the time of fall migration (using the day of migration midpoint as a proxy). Migration midpoint will be measured in day of the year and average temperature is in Farenheit.
+
+## Statistical Model
+
+The model is: $$
+\begin{aligned}
+\text{MigrationMidpoint} &= \beta_0 + \beta_1 \text{AvgTemp} +\epsilon \\
+\epsilon &\sim Normal(0, \sigma)
+\end{aligned}
+$$ MigrationMidpoint is Now that we have our model, we can prepare the data for the analysis.
+
+## Prepare Data
 
 ```{r}
 #| output: false
@@ -22,53 +59,249 @@ library(sf)
 library(tmap)
 library(lubridate)
 library(here)
+source(here("R", "functions.R"))
 ```
 
-## Read data
 ```{r}
+#| output: false
+#| code-fold: true
 # Read states data
 states <- st_read(here("data", "tl_2020_us_state","tl_2020_us_state.shp")) |> 
     st_transform(crs="EPSG:4326")
 ```
 
 ```{r}
-# Read Journey North monarch observations
+#| output: false
+#| code-fold: true
+# Read Journey North fall monarch observations
 monarchs <- read_csv(here("data", "UWMadisonArb_JNorth_Project_MonarchsAndMilkweed_1996-2020.csv")) |> 
-    filter(stringr::str_detect(species, "Monarch")) |> 
+    filter(species == "Monarch PEAK Migration") |> 
     drop_na(latitude, longitude) |> 
     mutate(year = year(sighting_date)) |> 
     mutate(dayofyear = yday(sighting_date)) |> 
-    st_as_sf(coords = c('longitude', 'latitude'), crs = 4326)
+    rename(count = number) |> 
+    st_as_sf(coords = c('longitude', 'latitude'), crs = 4326) |> 
+    select(c("id", "sighting_date", "species", "count", "year", "dayofyear", "comments"))
 ```
 
 ```{r}
+#| output: false
+#| code-fold: true
 # Read Culbertsonetal Cape May Monarch Data
 cape_may_monarchs <- readxl::read_excel(here("data", "Culbertsonetal_MonarchMigration_RawData.xls"), sheet="AllData") |> 
     mutate(dayofyear = yday(date))
-head(cape_may_monarchs)
 ```
 
-## Analysis
-
-### Plot midpoint migration for Cape May Observations
 ```{r}
-cape_may_summ <- cape_may_monarchs |> 
-    summarize(total_count = sum(count, na.rm=TRUE), .by = year) |> 
-    mutate(mid_point_count = total_count / 2)
+#| output: false
+#| code-fold: true
+# Read NOAA average NE temp data sep-oct
+NE_avg_temp <- read_noaa_avg_temp("NE_avg_temp_sep_oct.csv")
+```
 
-mid_point_migration_obs <- cape_may_monarchs |> 
-    left_join(cape_may_summ, by = "year") |> 
-    group_by(year) |> 
-    mutate(cum_count = cumsum(count)) |> 
-    filter(cum_count >= mid_point_count) |> # Find date where half of monarchs have migrated
-    slice_head(n=1)
+```{r}
+# Filter Journey North Observations to NJ fall migration observations
+# Filter desired area of interest (NJ)
+new_jersey <- states |> filter(NAME == 'New Jersey')
 
-ggplot(mid_point_migration_obs,
+# Fall migration monarch sightings in nj
+nj_monarchs <- st_filter(monarchs, new_jersey, .predicate = st_intersects) |> 
+    st_drop_geometry() 
+```
+
+## Explore data
+
+### Calculate midpoint for cape may and NJ data
+
+```{r}
+# Calculate Cape May midpoint migration number for each year
+cape_may_midpoint <- calculate_midpoint(cape_may_monarchs)
+```
+
+```{r}
+# Calculate Journey North NJ midpoint migration number for each year
+nj_monarchs_midpoint <- calculate_midpoint(nj_monarchs)
+```
+
+### Visualize trend over time
+
+```{r}
+#| code-fold: true
+# Plot Cape May midpoints over time
+ggplot(cape_may_midpoint,
     aes(x=year, y=dayofyear)) +
         geom_point() +
         labs(title="Migration Midpoint over the years - Cape May Station")
 ```
 
+```{r}
+#| code-fold: true
+# Plot Journy North NJ midpoints over time
+ggplot(nj_monarchs_midpoint,
+    aes(x=year, y=dayofyear)) +
+        geom_point() +
+        labs(title="Migration Midpoint over the years - Journey North (NJ)")
+```
+
+## Analysis
+
+```{r}
+# Join NE avg temp to JN observations by year
+nj_midpoint_temp <- add_temp(nj_monarchs_midpoint, NE_avg_temp) 
+```
+
+```{r}
+nj_midpoint_lm <- lm(dayofyear ~ avg_temp, nj_midpoint_temp)
+summary(nj_midpoint_lm)
+coefs = coef(nj_midpoint_lm)
+
+ggplot(nj_midpoint_temp, aes(x=avg_temp, y=dayofyear)) + geom_point() +
+    geom_abline(intercept = coefs[1], slope = coefs[2])
+```
+
+```{r}
+# Join NE avg temp to Cape May observations by year
+cape_may_midpoint_temp <- add_temp(cape_may_midpoint, NE_avg_temp)
+```
+
+```{r}
+cape_may_midpoint_lm <- lm(dayofyear ~ avg_temp, cape_may_midpoint_temp)
+summary(cape_may_midpoint_lm)
+coefs = coef(cape_may_midpoint_lm)
+
+ggplot(cape_may_midpoint_temp, aes(x=avg_temp, y=dayofyear)) + geom_point() +
+    geom_abline(intercept = coefs[1], slope = coefs[2])
+```
+
+### Plot NJ OBS
+
+```{r}
+southern_nj_bbox  <- st_bbox(
+  c(
+    xmin = -75.701294,
+    ymin = 38.917738,
+    xmax = -73.932495,
+    ymax = 40.472245
+  ),
+  crs = 4326
+)
+# tm_shape(new_jersey, bbox = southern_nj_bbox) +
+#     tm_polygons(fill = "lightgrey") +
+# tm_shape(nj_monarchs, bbox = southern_nj_bbox) +
+#     tm_dots(fill="year") +
+#     tm_title("NJ Fall Monarch Migration Sightings (1997-2020)")
+    
+```
+
+```{r}
+# Filter JN monarchs to bbox
+south_nj_monarchs <- st_filter(monarchs, st_transform(st_as_sfc(southern_nj_bbox), crs = 4326), .predicate = st_intersects) |> 
+    st_drop_geometry()
+```
+
+```{r}
+south_nj_midpoints <- calculate_midpoint(south_nj_monarchs)
+
+ggplot(south_nj_midpoints,
+    aes(x=year, y=dayofyear)) +
+        geom_point() +
+        labs(title="Migration Midpoint over the years - Journey North (South NJ)")
+```
+
+```{r}
+# Join NE avg temp to Cape May observations by year
+south_nj_midpoint_temp <- add_temp(south_nj_midpoints, NE_avg_temp)
+```
+
+```{r}
+south_nj_midpoint_lm <- lm(dayofyear ~ avg_temp, south_nj_midpoint_temp)
+summary(south_nj_midpoint_lm)
+coefs = coef(south_nj_midpoint_lm)
+
+ggplot(south_nj_midpoint_temp, aes(x=avg_temp, y=dayofyear)) + geom_point() +
+    geom_abline(intercept = coefs[1], slope = coefs[2])
+```
+
+```{r}
+# Delmarva peninsula
+delmarva_pen_bbox  <- st_bbox(
+    c(xmin=-76.470337, ymin=37.038520, xmax=-74.981689, ymax=39.104543),
+  crs = 4326
+)
+
+delmarva_monarchs <- st_filter(monarchs, st_transform(st_as_sfc(delmarva_pen_bbox), crs = 4326), .predicate = st_intersects) |> 
+    st_drop_geometry()
+
+delmarva_midpoints <- calculate_midpoint(delmarva_monarchs)
+
+ggplot(delmarva_midpoints,
+    aes(x=year, y=dayofyear)) +
+        geom_point() +
+        labs(title="Migration Midpoint over the years - Journey North (Delmarva Peninsula)")
+
+delmarva_midpoint_temp <- add_temp(delmarva_midpoints, NE_avg_temp)
+
+delmarva_midpoint_lm <- lm(dayofyear ~ avg_temp, delmarva_midpoint_temp)
+summary(delmarva_midpoint_lm)
+coefs = coef(delmarva_midpoint_lm)
+
+ggplot(delmarva_midpoint_temp, aes(x=avg_temp, y=dayofyear)) + geom_point() +
+    geom_abline(intercept = coefs[1], slope = coefs[2])
+```
+
+```{r}
+delmarva_midpoint_temp <- delmarva_midpoint_temp |> 
+    mutate(region="delmarva")
+south_nj_midpoint_temp <-south_nj_midpoint_temp |> mutate(region="s_jersey")
+peninsula_monarchs <- bind_rows(delmarva_midpoint_temp, south_nj_midpoint_temp)
+
+peninsula_midpoint_lm <- lm(dayofyear ~ avg_temp + region, peninsula_monarchs)
+summary(peninsula_midpoint_lm)
+coefs = coef(peninsula_midpoint_lm)
+
+ggplot(peninsula_monarchs,
+    aes(x=avg_temp, y=dayofyear, color=region)) +
+    geom_point() +
+        geom_abline(intercept = coefs[1], slope = coefs[2], color='red') +
+        geom_abline(intercept = coefs[1]+coefs[3], slope = coefs[2], color='lightblue')
+```
+
+```{r}
+# Cape May JN
+cm_jn_bbox  <- st_bbox(
+    c(xmin=-75.217896, ymin=38.900513, xmax=-74.130249, ymax=39.496172),
+  crs = 4326
+)
+
+cm_jn_monarchs <- st_filter(monarchs, st_transform(st_as_sfc(cm_jn_bbox), crs = 4326), .predicate = st_intersects) |> 
+    st_drop_geometry()
+
+cm_jn_midpoints <- calculate_midpoint(cm_jn_monarchs)
+
+cm_jn_medians <- cm_jn_monarchs  |> summarize(median_dayofyear=median(dayofyear), .by=year)
+
+ggplot(cm_jn_medians,
+    aes(x=year, y=median_dayofyear)) +
+        geom_point() +
+        labs(title="Migration Midpoint over the years - Journey North (Cape May)")
+
+cm_jn_median_temp <- add_temp(cm_jn_medians, NE_avg_temp)
+
+cm_jn_median_lm <- lm(median_dayofyear ~ avg_temp, cm_jn_median_temp)
+summary(cm_jn_median_lm)
+coefs = coef(cm_jn_median_lm)
+
+ggplot(cm_jn_median_temp, aes(x=avg_temp, y=median_dayofyear)) + geom_point() +
+    geom_abline(intercept = coefs[1], slope = coefs[2])
+```
+
 ## Reflection
 
+### Limitations and future directions
+
 ## Questions for feedback
+
+- Is it acceptable to manually created a bbox of areas of interest (the delmarva and south nj regions)? When I initially divided regions by state, the area was too wide and having observations too far apart north and south biased the data.
+- How much of the code should be visible in the blog post? From loading libraries to reading/transforming data, to plotting graphs. Is code-fold enough? Should figures be rendered elsewhere and just pasted in?
+
+## References

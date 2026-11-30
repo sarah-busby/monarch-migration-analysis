@@ -8,9 +8,9 @@
 
 <meta name="author" content="Sarah Busby">
 <meta name="dcterms.date" content="2026-11-29">
-<meta name="description" content="Exploring temperature as a driver for shifting monarch migration patterns">
+<meta name="description" content="Exploring temperature as a driver for changing monarch migration patterns through citizen science data">
 
-<title>Monarch Migration</title>
+<title>Monitoring Monarch Migration</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -64,7 +64,26 @@ div.sourceCode
 @media screen {
 pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
 }
-</style>
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
 
 
 <script src="monarch-analysis_files/libs/clipboard/clipboard.min.js"></script>
@@ -78,7 +97,39 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script src="monarch-analysis_files/libs/bootstrap/bootstrap.min.js"></script>
 <link href="monarch-analysis_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
 <link href="monarch-analysis_files/libs/bootstrap/bootstrap-215b371544c282197b31c8aa00ce3677.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script src="monarch-analysis_files/libs/quarto-diagram/mermaid.min.js"></script>
+<script src="monarch-analysis_files/libs/quarto-diagram/mermaid-init.js"></script>
+<link href="monarch-analysis_files/libs/quarto-diagram/mermaid.css" rel="stylesheet">
 
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
 
 </head>
 
@@ -90,12 +141,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<h1 class="title">Monarch Migration</h1>
+<h1 class="title">Monitoring Monarch Migration</h1>
 </div>
 
 <div>
   <div class="description">
-    Exploring temperature as a driver for shifting monarch migration patterns
+    Exploring temperature as a driver for changing monarch migration patterns through citizen science data
   </div>
 </div>
 
@@ -133,11 +184,57 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header>
 
 
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="../images/usfws-monarch-butterfly-roost-medium.jpg" class="img-fluid figure-img"></p>
+<figcaption>Monarch butterfly roost, Jessica Bolser/USFWS, Public Domain, https://www.fws.gov/media/monarch-butterfly-roost</figcaption>
+</figure>
+</div>
 <section id="background" class="level2">
 <h2 class="anchored" data-anchor-id="background">Background</h2>
+<p>Explored in cape may observation <span class="citation" data-cites="culbertson2021longterm">(<a href="#ref-culbertson2021longterm" role="doc-biblioref">Culbertson et al. 2021</a>)</span>. In their paper, they found the NE average september-october temperature to</p>
 </section>
 <section id="intro-research-questionanalysis" class="level2">
 <h2 class="anchored" data-anchor-id="intro-research-questionanalysis">Intro research question/analysis</h2>
+<p>Researchers and monitoring groups have noticed a shift in peak migration</p>
+</section>
+<section id="summary-of-model-variables-and-relationships-dag" class="level2">
+<h2 class="anchored" data-anchor-id="summary-of-model-variables-and-relationships-dag">Summary of model variables and relationships (DAG)</h2>
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+<pre class="mermaid mermaid-js">flowchart LR
+  A{Average temperature} --&gt; B{Time of fall migration}
+  C(Year) --&gt; A
+  A --&gt; D(Precipitation)
+  D --&gt; B
+  D --&gt; E(Flower presence)
+  E --&gt; B
+  A --&gt; E
+  F[Region] --&gt; A
+  F --&gt; B
+  G(Pesticide use) --&gt; E
+</pre>
+</div>
+<p></p></figure><p></p>
+</div>
+</div>
+</div>
+<p>Based on previous work, I will be using NE average September/October temperature as a predictor for the time of fall migration (using the day of migration midpoint as a proxy). Migration midpoint will be measured in day of the year and average temperature is in Farenheit.</p>
+</section>
+<section id="statistical-model" class="level2">
+<h2 class="anchored" data-anchor-id="statistical-model">Statistical Model</h2>
+<p>The model is: <span class="math display">\[
+\begin{aligned}
+\text{MigrationMidpoint} &amp;= \beta_0 + \beta_1 \text{AvgTemp} +\epsilon \\
+\epsilon &amp;\sim Normal(0, \sigma)
+\end{aligned}
+\]</span> MigrationMidpoint is Now that we have our model, we can prepare the data for the analysis.</p>
+</section>
+<section id="prepare-data" class="level2">
+<h2 class="anchored" data-anchor-id="prepare-data">Prepare Data</h2>
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
@@ -146,183 +243,425 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(sf)</span>
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tmap)</span>
 <span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(lubridate)</span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(here)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(here)</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="fu">here</span>(<span class="st">"R"</span>, <span class="st">"functions.R"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
-</section>
-<section id="read-data" class="level2">
-<h2 class="anchored" data-anchor-id="read-data">Read data</h2>
 <div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Read states data</span></span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>states <span class="ot">&lt;-</span> <span class="fu">st_read</span>(<span class="fu">here</span>(<span class="st">"data"</span>, <span class="st">"tl_2020_us_state"</span>,<span class="st">"tl_2020_us_state.shp"</span>)) <span class="sc">|&gt;</span> </span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">st_transform</span>(<span class="at">crs=</span><span class="st">"EPSG:4326"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>Reading layer `tl_2020_us_state' from data source 
-  `C:\Users\sabus\localeds\Git\MEDS\eds222\monarch-migration-analysis\data\tl_2020_us_state\tl_2020_us_state.shp' 
-  using driver `ESRI Shapefile'
-Simple feature collection with 56 features and 14 fields
-Geometry type: MULTIPOLYGON
-Dimension:     XY
-Bounding box:  xmin: -179.2311 ymin: -14.60181 xmax: 179.8597 ymax: 71.43979
-Geodetic CRS:  NAD83</code></pre>
-</div>
+</details>
 </div>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Read Journey North monarch observations</span></span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>monarchs <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="fu">here</span>(<span class="st">"data"</span>, <span class="st">"UWMadisonArb_JNorth_Project_MonarchsAndMilkweed_1996-2020.csv"</span>)) <span class="sc">|&gt;</span> </span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">filter</span>(stringr<span class="sc">::</span><span class="fu">str_detect</span>(species, <span class="st">"Monarch"</span>)) <span class="sc">|&gt;</span> </span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">drop_na</span>(latitude, longitude) <span class="sc">|&gt;</span> </span>
-<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(<span class="at">year =</span> <span class="fu">year</span>(sighting_date)) <span class="sc">|&gt;</span> </span>
-<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(<span class="at">dayofyear =</span> <span class="fu">yday</span>(sighting_date)) <span class="sc">|&gt;</span> </span>
-<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>    <span class="fu">st_as_sf</span>(<span class="at">coords =</span> <span class="fu">c</span>(<span class="st">'longitude'</span>, <span class="st">'latitude'</span>), <span class="at">crs =</span> <span class="dv">4326</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-stderr">
-<pre><code>Rows: 227433 Columns: 16
-── Column specification ────────────────────────────────────────────────────────
-Delimiter: ","
-chr   (5): species, comments, school, image_url, species_old
-dbl  (10): id, number, latitude, longitude, flag_location, grade, customerid...
-date  (1): sighting_date
-
-ℹ Use `spec()` to retrieve the full column specification for this data.
-ℹ Specify the column types or set `show_col_types = FALSE` to quiet this message.</code></pre>
-</div>
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Read Journey North fall monarch observations</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>monarchs <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="fu">here</span>(<span class="st">"data"</span>, <span class="st">"UWMadisonArb_JNorth_Project_MonarchsAndMilkweed_1996-2020.csv"</span>)) <span class="sc">|&gt;</span> </span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">filter</span>(species <span class="sc">==</span> <span class="st">"Monarch PEAK Migration"</span>) <span class="sc">|&gt;</span> </span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">drop_na</span>(latitude, longitude) <span class="sc">|&gt;</span> </span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(<span class="at">year =</span> <span class="fu">year</span>(sighting_date)) <span class="sc">|&gt;</span> </span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(<span class="at">dayofyear =</span> <span class="fu">yday</span>(sighting_date)) <span class="sc">|&gt;</span> </span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>    <span class="fu">rename</span>(<span class="at">count =</span> number) <span class="sc">|&gt;</span> </span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>    <span class="fu">st_as_sf</span>(<span class="at">coords =</span> <span class="fu">c</span>(<span class="st">'longitude'</span>, <span class="st">'latitude'</span>), <span class="at">crs =</span> <span class="dv">4326</span>) <span class="sc">|&gt;</span> </span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>    <span class="fu">select</span>(<span class="fu">c</span>(<span class="st">"id"</span>, <span class="st">"sighting_date"</span>, <span class="st">"species"</span>, <span class="st">"count"</span>, <span class="st">"year"</span>, <span class="st">"dayofyear"</span>, <span class="st">"comments"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
 </div>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Read Culbertsonetal Cape May Monarch Data</span></span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>cape_may_monarchs <span class="ot">&lt;-</span> readxl<span class="sc">::</span><span class="fu">read_excel</span>(<span class="fu">here</span>(<span class="st">"data"</span>, <span class="st">"Culbertsonetal_MonarchMigration_RawData.xls"</span>), <span class="at">sheet=</span><span class="st">"AllData"</span>) <span class="sc">|&gt;</span> </span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(<span class="at">dayofyear =</span> <span class="fu">yday</span>(date))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-stderr">
-<pre><code>Warning: Coercing text to numeric in G4696 / R4696C7: '0'</code></pre>
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Read Culbertsonetal Cape May Monarch Data</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>cape_may_monarchs <span class="ot">&lt;-</span> readxl<span class="sc">::</span><span class="fu">read_excel</span>(<span class="fu">here</span>(<span class="st">"data"</span>, <span class="st">"Culbertsonetal_MonarchMigration_RawData.xls"</span>), <span class="at">sheet=</span><span class="st">"AllData"</span>) <span class="sc">|&gt;</span> </span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(<span class="at">dayofyear =</span> <span class="fu">yday</span>(date))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
 </div>
-<div class="cell-output cell-output-stderr">
-<pre><code>Warning: Coercing text to numeric in G4697 / R4697C7: '0'</code></pre>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Read NOAA average NE temp data sep-oct</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>NE_avg_temp <span class="ot">&lt;-</span> <span class="fu">read_noaa_avg_temp</span>(<span class="st">"NE_avg_temp_sep_oct.csv"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
 </div>
-<div class="cell-output cell-output-stderr">
-<pre><code>Warning: Coercing text to numeric in G4698 / R4698C7: '0'</code></pre>
-</div>
-<div class="cell-output cell-output-stderr">
-<pre><code>Warning: Coercing text to numeric in G4700 / R4700C7: '0'</code></pre>
-</div>
-<div class="cell-output cell-output-stderr">
-<pre><code>Warning: Coercing text to numeric in G4701 / R4701C7: '0'</code></pre>
-</div>
-<div class="cell-output cell-output-stderr">
-<pre><code>Warning: Coercing text to numeric in G4708 / R4708C7: '0'</code></pre>
-</div>
-<div class="cell-output cell-output-stderr">
-<pre><code>Warning: Coercing text to numeric in G4747 / R4747C7: '0'</code></pre>
-</div>
-<div class="cell-output cell-output-stderr">
-<pre><code>Warning: Coercing text to numeric in G4749 / R4749C7: '0'</code></pre>
-</div>
-<div class="cell-output cell-output-stderr">
-<pre><code>Warning: Coercing text to numeric in F4765 / R4765C6: '57'</code></pre>
-</div>
-<div class="cell-output cell-output-stderr">
-<pre><code>Warning: Coercing text to numeric in F4768 / R4768C6: '61'</code></pre>
-</div>
-<div class="cell-output cell-output-stderr">
-<pre><code>Warning: Coercing text to numeric in F4769 / R4769C6: '66'</code></pre>
-</div>
-<div class="cell-output cell-output-stderr">
-<pre><code>Warning: Coercing text to numeric in F4770 / R4770C6: '66'</code></pre>
-</div>
-<div class="cell-output cell-output-stderr">
-<pre><code>Warning: Coercing text to numeric in F4771 / R4771C6: '63'</code></pre>
-</div>
-<div class="cell-output cell-output-stderr">
-<pre><code>Warning: Coercing text to numeric in F4772 / R4772C6: '64'</code></pre>
-</div>
-<div class="cell-output cell-output-stderr">
-<pre><code>Warning: Coercing text to numeric in F4773 / R4773C6: '66'</code></pre>
-</div>
-<div class="cell-output cell-output-stderr">
-<pre><code>Warning: Coercing text to numeric in F4774 / R4774C6: '61'</code></pre>
-</div>
-<div class="cell-output cell-output-stderr">
-<pre><code>Warning: Coercing text to numeric in F4775 / R4775C6: '66'</code></pre>
-</div>
-<div class="cell-output cell-output-stderr">
-<pre><code>Warning: Coercing text to numeric in G4788 / R4788C7: '0'</code></pre>
-</div>
-<div class="cell-output cell-output-stderr">
-<pre><code>Warning: Coercing text to numeric in G4789 / R4789C7: '0'</code></pre>
-</div>
-<div class="cell-output cell-output-stderr">
-<pre><code>Warning: Coercing text to numeric in G4790 / R4790C7: '0'</code></pre>
-</div>
-<div class="cell-output cell-output-stderr">
-<pre><code>Warning: Coercing text to numeric in G4791 / R4791C7: '0'</code></pre>
-</div>
-<div class="cell-output cell-output-stderr">
-<pre><code>Warning: Coercing text to numeric in G4792 / R4792C7: '0'</code></pre>
-</div>
-<div class="cell-output cell-output-stderr">
-<pre><code>Warning: Coercing text to numeric in G4793 / R4793C7: '0'</code></pre>
-</div>
-<div class="cell-output cell-output-stderr">
-<pre><code>Warning: Coercing text to numeric in G4794 / R4794C7: '0'</code></pre>
-</div>
-<div class="cell-output cell-output-stderr">
-<pre><code>Warning: Coercing text to numeric in G4795 / R4795C7: '0'</code></pre>
-</div>
-<div class="cell-output cell-output-stderr">
-<pre><code>Warning: Coercing text to numeric in G4796 / R4796C7: '0'</code></pre>
-</div>
-<div class="cell-output cell-output-stderr">
-<pre><code>Warning: Coercing text to numeric in G4797 / R4797C7: '0'</code></pre>
-</div>
-<div class="cell-output cell-output-stderr">
-<pre><code>Warning: Coercing text to numeric in G4822 / R4822C7: '0'</code></pre>
-</div>
-<div class="cell-output cell-output-stderr">
-<pre><code>Warning: Coercing text to numeric in G4823 / R4823C7: '0'</code></pre>
-</div>
-<div class="cell-output cell-output-stderr">
-<pre><code>Warning: Coercing text to numeric in G4824 / R4824C7: '0'</code></pre>
-</div>
-<div class="cell-output cell-output-stderr">
-<pre><code>Warning: Coercing text to numeric in G4827 / R4827C7: '0'</code></pre>
-</div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb38"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(cape_may_monarchs)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-stdout">
-<pre><code># A tibble: 6 × 12
-   year obs   date                est      est_adj  temp   sun wd       ws   min
-  &lt;dbl&gt; &lt;chr&gt; &lt;dttm&gt;              &lt;chr&gt;      &lt;dbl&gt; &lt;dbl&gt; &lt;dbl&gt; &lt;chr&gt; &lt;dbl&gt; &lt;dbl&gt;
-1  1992 LZ    1992-09-01 00:00:00 08:00:S…     800    65     3 NNW       3    22
-2  1992 LZ    1992-09-01 00:00:00 11:00:S…    1100    70     4 NNW       5    20
-3  1992 LZ    1992-09-01 00:00:00 02:00:S…    1400    80     4 NW        2    19
-4  1992 LZ    1992-09-02 00:00:00 08:00:S…     800    58     2 N         1    18
-5  1992 LZ    1992-09-02 00:00:00 11:00:S…    1100    69     2 SW        1    18
-6  1992 MS    1992-09-02 00:00:00 01:55:S…    1400    79     1 SW        3    20
-# ℹ 2 more variables: count &lt;dbl&gt;, dayofyear &lt;dbl&gt;</code></pre>
-</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Filter Journey North Observations to NJ fall migration observations</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Filter desired area of interest (NJ)</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>new_jersey <span class="ot">&lt;-</span> states <span class="sc">|&gt;</span> <span class="fu">filter</span>(NAME <span class="sc">==</span> <span class="st">'New Jersey'</span>)</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Fall migration monarch sightings in nj</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>nj_monarchs <span class="ot">&lt;-</span> <span class="fu">st_filter</span>(monarchs, new_jersey, <span class="at">.predicate =</span> st_intersects) <span class="sc">|&gt;</span> </span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>    <span class="fu">st_drop_geometry</span>() </span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </section>
-<section id="analysis" class="level2">
-<h2 class="anchored" data-anchor-id="analysis">Analysis</h2>
-<section id="plot-midpoint-migration-for-cape-may-observations" class="level3">
-<h3 class="anchored" data-anchor-id="plot-midpoint-migration-for-cape-may-observations">Plot midpoint migration for Cape May Observations</h3>
+<section id="explore-data" class="level2">
+<h2 class="anchored" data-anchor-id="explore-data">Explore data</h2>
+<section id="calculate-midpoint-for-cape-may-and-nj-data" class="level3">
+<h3 class="anchored" data-anchor-id="calculate-midpoint-for-cape-may-and-nj-data">Calculate midpoint for cape may and NJ data</h3>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb40"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a>cape_may_summ <span class="ot">&lt;-</span> cape_may_monarchs <span class="sc">|&gt;</span> </span>
-<span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a>    <span class="fu">summarize</span>(<span class="at">total_count =</span> <span class="fu">sum</span>(count, <span class="at">na.rm=</span><span class="cn">TRUE</span>), <span class="at">.by =</span> year) <span class="sc">|&gt;</span> </span>
-<span id="cb40-3"><a href="#cb40-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(<span class="at">mid_point_count =</span> total_count <span class="sc">/</span> <span class="dv">2</span>)</span>
-<span id="cb40-4"><a href="#cb40-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb40-5"><a href="#cb40-5" aria-hidden="true" tabindex="-1"></a>mid_point_migration_obs <span class="ot">&lt;-</span> cape_may_monarchs <span class="sc">|&gt;</span> </span>
-<span id="cb40-6"><a href="#cb40-6" aria-hidden="true" tabindex="-1"></a>    <span class="fu">left_join</span>(cape_may_summ, <span class="at">by =</span> <span class="st">"year"</span>) <span class="sc">|&gt;</span> </span>
-<span id="cb40-7"><a href="#cb40-7" aria-hidden="true" tabindex="-1"></a>    <span class="fu">group_by</span>(year) <span class="sc">|&gt;</span> </span>
-<span id="cb40-8"><a href="#cb40-8" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(<span class="at">cum_count =</span> <span class="fu">cumsum</span>(count)) <span class="sc">|&gt;</span> </span>
-<span id="cb40-9"><a href="#cb40-9" aria-hidden="true" tabindex="-1"></a>    <span class="fu">filter</span>(cum_count <span class="sc">&gt;=</span> mid_point_count) <span class="sc">|&gt;</span> <span class="co"># Find date where half of monarchs have migrated</span></span>
-<span id="cb40-10"><a href="#cb40-10" aria-hidden="true" tabindex="-1"></a>    <span class="fu">slice_head</span>(<span class="at">n=</span><span class="dv">1</span>)</span>
-<span id="cb40-11"><a href="#cb40-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb40-12"><a href="#cb40-12" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(mid_point_migration_obs,</span>
-<span id="cb40-13"><a href="#cb40-13" aria-hidden="true" tabindex="-1"></a>    <span class="fu">aes</span>(<span class="at">x=</span>year, <span class="at">y=</span>dayofyear)) <span class="sc">+</span></span>
-<span id="cb40-14"><a href="#cb40-14" aria-hidden="true" tabindex="-1"></a>        <span class="fu">geom_point</span>() <span class="sc">+</span></span>
-<span id="cb40-15"><a href="#cb40-15" aria-hidden="true" tabindex="-1"></a>        <span class="fu">labs</span>(<span class="at">title=</span><span class="st">"Migration Midpoint over the years - Cape May Station"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Calculate Cape May midpoint migration number for each year</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>cape_may_midpoint <span class="ot">&lt;-</span> <span class="fu">calculate_midpoint</span>(cape_may_monarchs)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Calculate Journey North NJ midpoint migration number for each year</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>nj_monarchs_midpoint <span class="ot">&lt;-</span> <span class="fu">calculate_midpoint</span>(nj_monarchs)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="visualize-trend-over-time" class="level3">
+<h3 class="anchored" data-anchor-id="visualize-trend-over-time">Visualize trend over time</h3>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Plot Cape May midpoints over time</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(cape_may_midpoint,</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">aes</span>(<span class="at">x=</span>year, <span class="at">y=</span>dayofyear)) <span class="sc">+</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>        <span class="fu">geom_point</span>() <span class="sc">+</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>        <span class="fu">labs</span>(<span class="at">title=</span><span class="st">"Migration Midpoint over the years - Cape May Station"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
 <div class="cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="monarch-analysis_files/figure-html/unnamed-chunk-5-1.png" class="img-fluid figure-img" width="672"></p>
+<p><img src="monarch-analysis_files/figure-html/unnamed-chunk-10-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Plot Journy North NJ midpoints over time</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(nj_monarchs_midpoint,</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">aes</span>(<span class="at">x=</span>year, <span class="at">y=</span>dayofyear)) <span class="sc">+</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>        <span class="fu">geom_point</span>() <span class="sc">+</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>        <span class="fu">labs</span>(<span class="at">title=</span><span class="st">"Migration Midpoint over the years - Journey North (NJ)"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="monarch-analysis_files/figure-html/unnamed-chunk-11-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="analysis" class="level2">
+<h2 class="anchored" data-anchor-id="analysis">Analysis</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Join NE avg temp to JN observations by year</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>nj_midpoint_temp <span class="ot">&lt;-</span> <span class="fu">add_temp</span>(nj_monarchs_midpoint, NE_avg_temp) </span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>nj_midpoint_lm <span class="ot">&lt;-</span> <span class="fu">lm</span>(dayofyear <span class="sc">~</span> avg_temp, nj_midpoint_temp)</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(nj_midpoint_lm)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+Call:
+lm(formula = dayofyear ~ avg_temp, data = nj_midpoint_temp)
+
+Residuals:
+     Min       1Q   Median       3Q      Max 
+-15.7526  -2.2544   0.7584   4.2534  10.2368 
+
+Coefficients:
+              Estimate Std. Error t value Pr(&gt;|t|)    
+(Intercept) 272.996026  54.539146   5.006 9.17e-05 ***
+avg_temp     -0.004394   0.973603  -0.005    0.996    
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+Residual standard error: 6.967 on 18 degrees of freedom
+Multiple R-squared:  1.131e-06, Adjusted R-squared:  -0.05555 
+F-statistic: 2.037e-05 on 1 and 18 DF,  p-value: 0.9964</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>coefs <span class="ot">=</span> <span class="fu">coef</span>(nj_midpoint_lm)</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(nj_midpoint_temp, <span class="fu">aes</span>(<span class="at">x=</span>avg_temp, <span class="at">y=</span>dayofyear)) <span class="sc">+</span> <span class="fu">geom_point</span>() <span class="sc">+</span></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_abline</span>(<span class="at">intercept =</span> coefs[<span class="dv">1</span>], <span class="at">slope =</span> coefs[<span class="dv">2</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="monarch-analysis_files/figure-html/unnamed-chunk-13-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Join NE avg temp to Cape May observations by year</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>cape_may_midpoint_temp <span class="ot">&lt;-</span> <span class="fu">add_temp</span>(cape_may_midpoint, NE_avg_temp)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>cape_may_midpoint_lm <span class="ot">&lt;-</span> <span class="fu">lm</span>(dayofyear <span class="sc">~</span> avg_temp, cape_may_midpoint_temp)</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(cape_may_midpoint_lm)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+Call:
+lm(formula = dayofyear ~ avg_temp, data = cape_may_midpoint_temp)
+
+Residuals:
+     Min       1Q   Median       3Q      Max 
+-12.9439  -2.5104   0.6098   3.2793  10.4123 
+
+Coefficients:
+            Estimate Std. Error t value Pr(&gt;|t|)    
+(Intercept) 164.3864    39.3808   4.174 0.000365 ***
+avg_temp      1.9742     0.7069   2.793 0.010342 *  
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+Residual standard error: 5.639 on 23 degrees of freedom
+Multiple R-squared:  0.2532,    Adjusted R-squared:  0.2208 
+F-statistic: 7.799 on 1 and 23 DF,  p-value: 0.01034</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>coefs <span class="ot">=</span> <span class="fu">coef</span>(cape_may_midpoint_lm)</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(cape_may_midpoint_temp, <span class="fu">aes</span>(<span class="at">x=</span>avg_temp, <span class="at">y=</span>dayofyear)) <span class="sc">+</span> <span class="fu">geom_point</span>() <span class="sc">+</span></span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_abline</span>(<span class="at">intercept =</span> coefs[<span class="dv">1</span>], <span class="at">slope =</span> coefs[<span class="dv">2</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="monarch-analysis_files/figure-html/unnamed-chunk-15-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<section id="plot-nj-obs" class="level3">
+<h3 class="anchored" data-anchor-id="plot-nj-obs">Plot NJ OBS</h3>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>southern_nj_bbox  <span class="ot">&lt;-</span> <span class="fu">st_bbox</span>(</span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span>(</span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">xmin =</span> <span class="sc">-</span><span class="fl">75.701294</span>,</span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">ymin =</span> <span class="fl">38.917738</span>,</span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">xmax =</span> <span class="sc">-</span><span class="fl">73.932495</span>,</span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">ymax =</span> <span class="fl">40.472245</span></span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a>  ),</span>
+<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">crs =</span> <span class="dv">4326</span></span>
+<span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb19-10"><a href="#cb19-10" aria-hidden="true" tabindex="-1"></a><span class="co"># tm_shape(new_jersey, bbox = southern_nj_bbox) +</span></span>
+<span id="cb19-11"><a href="#cb19-11" aria-hidden="true" tabindex="-1"></a><span class="co">#     tm_polygons(fill = "lightgrey") +</span></span>
+<span id="cb19-12"><a href="#cb19-12" aria-hidden="true" tabindex="-1"></a><span class="co"># tm_shape(nj_monarchs, bbox = southern_nj_bbox) +</span></span>
+<span id="cb19-13"><a href="#cb19-13" aria-hidden="true" tabindex="-1"></a><span class="co">#     tm_dots(fill="year") +</span></span>
+<span id="cb19-14"><a href="#cb19-14" aria-hidden="true" tabindex="-1"></a><span class="co">#     tm_title("NJ Fall Monarch Migration Sightings (1997-2020)")</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Filter JN monarchs to bbox</span></span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>south_nj_monarchs <span class="ot">&lt;-</span> <span class="fu">st_filter</span>(monarchs, <span class="fu">st_transform</span>(<span class="fu">st_as_sfc</span>(southern_nj_bbox), <span class="at">crs =</span> <span class="dv">4326</span>), <span class="at">.predicate =</span> st_intersects) <span class="sc">|&gt;</span> </span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">st_drop_geometry</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>south_nj_midpoints <span class="ot">&lt;-</span> <span class="fu">calculate_midpoint</span>(south_nj_monarchs)</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(south_nj_midpoints,</span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">aes</span>(<span class="at">x=</span>year, <span class="at">y=</span>dayofyear)) <span class="sc">+</span></span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a>        <span class="fu">geom_point</span>() <span class="sc">+</span></span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a>        <span class="fu">labs</span>(<span class="at">title=</span><span class="st">"Migration Midpoint over the years - Journey North (South NJ)"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="monarch-analysis_files/figure-html/unnamed-chunk-18-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Join NE avg temp to Cape May observations by year</span></span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>south_nj_midpoint_temp <span class="ot">&lt;-</span> <span class="fu">add_temp</span>(south_nj_midpoints, NE_avg_temp)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>south_nj_midpoint_lm <span class="ot">&lt;-</span> <span class="fu">lm</span>(dayofyear <span class="sc">~</span> avg_temp, south_nj_midpoint_temp)</span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(south_nj_midpoint_lm)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+Call:
+lm(formula = dayofyear ~ avg_temp, data = south_nj_midpoint_temp)
+
+Residuals:
+     Min       1Q   Median       3Q      Max 
+-16.9466  -1.8680   0.4771   4.0602  10.2690 
+
+Coefficients:
+             Estimate Std. Error t value Pr(&gt;|t|)    
+(Intercept) 267.97013   57.86572   4.631 0.000208 ***
+avg_temp      0.08983    1.03299   0.087 0.931664    
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+Residual standard error: 7.392 on 18 degrees of freedom
+Multiple R-squared:  0.0004199, Adjusted R-squared:  -0.05511 
+F-statistic: 0.007562 on 1 and 18 DF,  p-value: 0.9317</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>coefs <span class="ot">=</span> <span class="fu">coef</span>(south_nj_midpoint_lm)</span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(south_nj_midpoint_temp, <span class="fu">aes</span>(<span class="at">x=</span>avg_temp, <span class="at">y=</span>dayofyear)) <span class="sc">+</span> <span class="fu">geom_point</span>() <span class="sc">+</span></span>
+<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_abline</span>(<span class="at">intercept =</span> coefs[<span class="dv">1</span>], <span class="at">slope =</span> coefs[<span class="dv">2</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="monarch-analysis_files/figure-html/unnamed-chunk-20-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Delmarva peninsula</span></span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>delmarva_pen_bbox  <span class="ot">&lt;-</span> <span class="fu">st_bbox</span>(</span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">c</span>(<span class="at">xmin=</span><span class="sc">-</span><span class="fl">76.470337</span>, <span class="at">ymin=</span><span class="fl">37.038520</span>, <span class="at">xmax=</span><span class="sc">-</span><span class="fl">74.981689</span>, <span class="at">ymax=</span><span class="fl">39.104543</span>),</span>
+<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">crs =</span> <span class="dv">4326</span></span>
+<span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb26-6"><a href="#cb26-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb26-7"><a href="#cb26-7" aria-hidden="true" tabindex="-1"></a>delmarva_monarchs <span class="ot">&lt;-</span> <span class="fu">st_filter</span>(monarchs, <span class="fu">st_transform</span>(<span class="fu">st_as_sfc</span>(delmarva_pen_bbox), <span class="at">crs =</span> <span class="dv">4326</span>), <span class="at">.predicate =</span> st_intersects) <span class="sc">|&gt;</span> </span>
+<span id="cb26-8"><a href="#cb26-8" aria-hidden="true" tabindex="-1"></a>    <span class="fu">st_drop_geometry</span>()</span>
+<span id="cb26-9"><a href="#cb26-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb26-10"><a href="#cb26-10" aria-hidden="true" tabindex="-1"></a>delmarva_midpoints <span class="ot">&lt;-</span> <span class="fu">calculate_midpoint</span>(delmarva_monarchs)</span>
+<span id="cb26-11"><a href="#cb26-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb26-12"><a href="#cb26-12" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(delmarva_midpoints,</span>
+<span id="cb26-13"><a href="#cb26-13" aria-hidden="true" tabindex="-1"></a>    <span class="fu">aes</span>(<span class="at">x=</span>year, <span class="at">y=</span>dayofyear)) <span class="sc">+</span></span>
+<span id="cb26-14"><a href="#cb26-14" aria-hidden="true" tabindex="-1"></a>        <span class="fu">geom_point</span>() <span class="sc">+</span></span>
+<span id="cb26-15"><a href="#cb26-15" aria-hidden="true" tabindex="-1"></a>        <span class="fu">labs</span>(<span class="at">title=</span><span class="st">"Migration Midpoint over the years - Journey North (Delmarva Peninsula)"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="monarch-analysis_files/figure-html/unnamed-chunk-21-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a>delmarva_midpoint_temp <span class="ot">&lt;-</span> <span class="fu">add_temp</span>(delmarva_midpoints, NE_avg_temp)</span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a>delmarva_midpoint_lm <span class="ot">&lt;-</span> <span class="fu">lm</span>(dayofyear <span class="sc">~</span> avg_temp, delmarva_midpoint_temp)</span>
+<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(delmarva_midpoint_lm)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+Call:
+lm(formula = dayofyear ~ avg_temp, data = delmarva_midpoint_temp)
+
+Residuals:
+    Min      1Q  Median      3Q     Max 
+-14.215  -4.817  -0.189   3.935  11.994 
+
+Coefficients:
+            Estimate Std. Error t value Pr(&gt;|t|)   
+(Intercept)  188.121     62.908   2.990  0.00915 **
+avg_temp       1.699      1.119   1.519  0.14952   
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+Residual standard error: 7.509 on 15 degrees of freedom
+Multiple R-squared:  0.1333,    Adjusted R-squared:  0.07556 
+F-statistic: 2.308 on 1 and 15 DF,  p-value: 0.1495</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a>coefs <span class="ot">=</span> <span class="fu">coef</span>(delmarva_midpoint_lm)</span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(delmarva_midpoint_temp, <span class="fu">aes</span>(<span class="at">x=</span>avg_temp, <span class="at">y=</span>dayofyear)) <span class="sc">+</span> <span class="fu">geom_point</span>() <span class="sc">+</span></span>
+<span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_abline</span>(<span class="at">intercept =</span> coefs[<span class="dv">1</span>], <span class="at">slope =</span> coefs[<span class="dv">2</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="monarch-analysis_files/figure-html/unnamed-chunk-21-2.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a>delmarva_midpoint_temp <span class="ot">&lt;-</span> delmarva_midpoint_temp <span class="sc">|&gt;</span> </span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(<span class="at">region=</span><span class="st">"delmarva"</span>)</span>
+<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a>south_nj_midpoint_temp <span class="ot">&lt;-</span>south_nj_midpoint_temp <span class="sc">|&gt;</span> <span class="fu">mutate</span>(<span class="at">region=</span><span class="st">"s_jersey"</span>)</span>
+<span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a>peninsula_monarchs <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(delmarva_midpoint_temp, south_nj_midpoint_temp)</span>
+<span id="cb30-5"><a href="#cb30-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb30-6"><a href="#cb30-6" aria-hidden="true" tabindex="-1"></a>peninsula_midpoint_lm <span class="ot">&lt;-</span> <span class="fu">lm</span>(dayofyear <span class="sc">~</span> avg_temp <span class="sc">+</span> region, peninsula_monarchs)</span>
+<span id="cb30-7"><a href="#cb30-7" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(peninsula_midpoint_lm)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+Call:
+lm(formula = dayofyear ~ avg_temp + region, data = peninsula_monarchs)
+
+Residuals:
+     Min       1Q   Median       3Q      Max 
+-16.4983  -2.9390   0.4292   4.3331  13.1824 
+
+Coefficients:
+               Estimate Std. Error t value Pr(&gt;|t|)    
+(Intercept)    236.2504    42.7695   5.524 3.58e-06 ***
+avg_temp         0.8432     0.7602   1.109  0.27514    
+regions_jersey -10.4643     2.4660  -4.243  0.00016 ***
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+Residual standard error: 7.459 on 34 degrees of freedom
+Multiple R-squared:  0.3698,    Adjusted R-squared:  0.3328 
+F-statistic: 9.978 on 2 and 34 DF,  p-value: 0.0003895</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb32"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a>coefs <span class="ot">=</span> <span class="fu">coef</span>(peninsula_midpoint_lm)</span>
+<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(peninsula_monarchs,</span>
+<span id="cb32-4"><a href="#cb32-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">aes</span>(<span class="at">x=</span>avg_temp, <span class="at">y=</span>dayofyear, <span class="at">color=</span>region)) <span class="sc">+</span></span>
+<span id="cb32-5"><a href="#cb32-5" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_point</span>() <span class="sc">+</span></span>
+<span id="cb32-6"><a href="#cb32-6" aria-hidden="true" tabindex="-1"></a>        <span class="fu">geom_abline</span>(<span class="at">intercept =</span> coefs[<span class="dv">1</span>], <span class="at">slope =</span> coefs[<span class="dv">2</span>], <span class="at">color=</span><span class="st">'red'</span>) <span class="sc">+</span></span>
+<span id="cb32-7"><a href="#cb32-7" aria-hidden="true" tabindex="-1"></a>        <span class="fu">geom_abline</span>(<span class="at">intercept =</span> coefs[<span class="dv">1</span>]<span class="sc">+</span>coefs[<span class="dv">3</span>], <span class="at">slope =</span> coefs[<span class="dv">2</span>], <span class="at">color=</span><span class="st">'lightblue'</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="monarch-analysis_files/figure-html/unnamed-chunk-22-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb33"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Cape May JN</span></span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a>cm_jn_bbox  <span class="ot">&lt;-</span> <span class="fu">st_bbox</span>(</span>
+<span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">c</span>(<span class="at">xmin=</span><span class="sc">-</span><span class="fl">75.217896</span>, <span class="at">ymin=</span><span class="fl">38.900513</span>, <span class="at">xmax=</span><span class="sc">-</span><span class="fl">74.130249</span>, <span class="at">ymax=</span><span class="fl">39.496172</span>),</span>
+<span id="cb33-4"><a href="#cb33-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">crs =</span> <span class="dv">4326</span></span>
+<span id="cb33-5"><a href="#cb33-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb33-6"><a href="#cb33-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-7"><a href="#cb33-7" aria-hidden="true" tabindex="-1"></a>cm_jn_monarchs <span class="ot">&lt;-</span> <span class="fu">st_filter</span>(monarchs, <span class="fu">st_transform</span>(<span class="fu">st_as_sfc</span>(cm_jn_bbox), <span class="at">crs =</span> <span class="dv">4326</span>), <span class="at">.predicate =</span> st_intersects) <span class="sc">|&gt;</span> </span>
+<span id="cb33-8"><a href="#cb33-8" aria-hidden="true" tabindex="-1"></a>    <span class="fu">st_drop_geometry</span>()</span>
+<span id="cb33-9"><a href="#cb33-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-10"><a href="#cb33-10" aria-hidden="true" tabindex="-1"></a>cm_jn_midpoints <span class="ot">&lt;-</span> <span class="fu">calculate_midpoint</span>(cm_jn_monarchs)</span>
+<span id="cb33-11"><a href="#cb33-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-12"><a href="#cb33-12" aria-hidden="true" tabindex="-1"></a>cm_jn_medians <span class="ot">&lt;-</span> cm_jn_monarchs  <span class="sc">|&gt;</span> <span class="fu">summarize</span>(<span class="at">median_dayofyear=</span><span class="fu">median</span>(dayofyear), <span class="at">.by=</span>year)</span>
+<span id="cb33-13"><a href="#cb33-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-14"><a href="#cb33-14" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(cm_jn_medians,</span>
+<span id="cb33-15"><a href="#cb33-15" aria-hidden="true" tabindex="-1"></a>    <span class="fu">aes</span>(<span class="at">x=</span>year, <span class="at">y=</span>median_dayofyear)) <span class="sc">+</span></span>
+<span id="cb33-16"><a href="#cb33-16" aria-hidden="true" tabindex="-1"></a>        <span class="fu">geom_point</span>() <span class="sc">+</span></span>
+<span id="cb33-17"><a href="#cb33-17" aria-hidden="true" tabindex="-1"></a>        <span class="fu">labs</span>(<span class="at">title=</span><span class="st">"Migration Midpoint over the years - Journey North (Cape May)"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="monarch-analysis_files/figure-html/unnamed-chunk-23-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb34"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a>cm_jn_median_temp <span class="ot">&lt;-</span> <span class="fu">add_temp</span>(cm_jn_medians, NE_avg_temp)</span>
+<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb34-3"><a href="#cb34-3" aria-hidden="true" tabindex="-1"></a>cm_jn_median_lm <span class="ot">&lt;-</span> <span class="fu">lm</span>(median_dayofyear <span class="sc">~</span> avg_temp, cm_jn_median_temp)</span>
+<span id="cb34-4"><a href="#cb34-4" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(cm_jn_median_lm)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+Call:
+lm(formula = median_dayofyear ~ avg_temp, data = cm_jn_median_temp)
+
+Residuals:
+    Min      1Q  Median      3Q     Max 
+-19.438  -7.372   2.120   5.661  18.562 
+
+Coefficients:
+            Estimate Std. Error t value Pr(&gt;|t|)   
+(Intercept)  302.692     84.713   3.573  0.00277 **
+avg_temp      -0.492      1.506  -0.327  0.74842   
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+Residual standard error: 9.982 on 15 degrees of freedom
+Multiple R-squared:  0.007064,  Adjusted R-squared:  -0.05913 
+F-statistic: 0.1067 on 1 and 15 DF,  p-value: 0.7484</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb36"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a>coefs <span class="ot">=</span> <span class="fu">coef</span>(cm_jn_median_lm)</span>
+<span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-3"><a href="#cb36-3" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(cm_jn_median_temp, <span class="fu">aes</span>(<span class="at">x=</span>avg_temp, <span class="at">y=</span>median_dayofyear)) <span class="sc">+</span> <span class="fu">geom_point</span>() <span class="sc">+</span></span>
+<span id="cb36-4"><a href="#cb36-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_abline</span>(<span class="at">intercept =</span> coefs[<span class="dv">1</span>], <span class="at">slope =</span> coefs[<span class="dv">2</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="monarch-analysis_files/figure-html/unnamed-chunk-23-2.png" class="img-fluid figure-img" width="672"></p>
 </figure>
 </div>
 </div>
@@ -331,12 +670,27 @@ date  (1): sighting_date
 </section>
 <section id="reflection" class="level2">
 <h2 class="anchored" data-anchor-id="reflection">Reflection</h2>
+<section id="limitations-and-future-directions" class="level3">
+<h3 class="anchored" data-anchor-id="limitations-and-future-directions">Limitations and future directions</h3>
+</section>
 </section>
 <section id="questions-for-feedback" class="level2">
 <h2 class="anchored" data-anchor-id="questions-for-feedback">Questions for feedback</h2>
+<ul>
+<li>Is it acceptable to manually created a bbox of areas of interest (the delmarva and south nj regions)? When I initially divided regions by state, the area was too wide and having observations too far apart north and south biased the data.</li>
+<li>How much of the code should be visible in the blog post? From loading libraries to reading/transforming data, to plotting graphs. Is code-fold enough? Should figures be rendered elsewhere and just pasted in?</li>
+</ul>
+</section>
+<section id="references" class="level2 unnumbered">
+
+
 </section>
 
-</main>
+<div id="quarto-appendix" class="default"><section class="quarto-appendix-contents" role="doc-bibliography" id="quarto-bibliography"><h2 class="anchored quarto-appendix-heading">References</h2><div id="refs" class="references csl-bib-body hanging-indent" role="list">
+<div id="ref-culbertson2021longterm" class="csl-entry" role="listitem">
+Culbertson, Katherine A., Mark S. Garland, Richard K. Walton, Louise Zemaitis, and Victoria M. Pocius. 2021. <span>“Long‐term Monitoring Indicates Shifting Fall Migration Timing in Monarch Butterflies (<em>Danaus Plexippus</em>).”</span> <em>Global Change Biology</em> 28 (3): 727–38. <a href="https://doi.org/10.1111/gcb.15957">https://doi.org/10.1111/gcb.15957</a>.
+</div>
+</div></section></div></main>
 <!-- /main column -->
 <script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
