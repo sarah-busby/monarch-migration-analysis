@@ -1,6 +1,6 @@
 ---
 title: "Monitoring Monarch Migration"
-description: "Exploring temperature as a driver for changing monarch migration patterns through citizen science data" 
+description: "Exploring temperature as a driver for changing monarch migration patterns through citizen science data"
 date: 11-29-2026
 author:
     - name: Sarah Busby
@@ -13,9 +13,11 @@ bibliography: references.bib
 
 ![Monarch butterfly roost, Jessica Bolser/USFWS, Public Domain, https://www.fws.gov/media/monarch-butterfly-roost](../images/usfws-monarch-butterfly-roost-medium.jpg)
 
+Traveling up to 3,000 miles to reach their winter homes, Eastern monarch butterflies have one of the most unique migration patterns in the animal kingdom[@usdamonarch]. These charasmatic insects have captured the attention of scientists and the general public alike. 
+
 ## Background
 
-Explored in cape may observation [@culbertson2021longterm]. In their paper, they found the NE average september-october temperature to
+Explored in cape may observation [@culbertson2021longterm]. In their paper, they found the NE average September-October temperature to
 
 ## Intro research question/analysis
 
@@ -41,7 +43,8 @@ Based on previous work, I will be using NE average September/October temperature
 
 ## Statistical Model
 
-The model is: $$
+The model is: 
+$$
 \begin{aligned}
 \text{MigrationMidpoint} &= \beta_0 + \beta_1 \text{AvgTemp} +\epsilon \\
 \epsilon &\sim Normal(0, \sigma)
@@ -266,42 +269,14 @@ ggplot(peninsula_monarchs,
         geom_abline(intercept = coefs[1]+coefs[3], slope = coefs[2], color='lightblue')
 ```
 
-```{r}
-# Cape May JN
-cm_jn_bbox  <- st_bbox(
-    c(xmin=-75.217896, ymin=38.900513, xmax=-74.130249, ymax=39.496172),
-  crs = 4326
-)
-
-cm_jn_monarchs <- st_filter(monarchs, st_transform(st_as_sfc(cm_jn_bbox), crs = 4326), .predicate = st_intersects) |> 
-    st_drop_geometry()
-
-cm_jn_midpoints <- calculate_midpoint(cm_jn_monarchs)
-
-cm_jn_medians <- cm_jn_monarchs  |> summarize(median_dayofyear=median(dayofyear), .by=year)
-
-ggplot(cm_jn_medians,
-    aes(x=year, y=median_dayofyear)) +
-        geom_point() +
-        labs(title="Migration Midpoint over the years - Journey North (Cape May)")
-
-cm_jn_median_temp <- add_temp(cm_jn_medians, NE_avg_temp)
-
-cm_jn_median_lm <- lm(median_dayofyear ~ avg_temp, cm_jn_median_temp)
-summary(cm_jn_median_lm)
-coefs = coef(cm_jn_median_lm)
-
-ggplot(cm_jn_median_temp, aes(x=avg_temp, y=median_dayofyear)) + geom_point() +
-    geom_abline(intercept = coefs[1], slope = coefs[2])
-```
 
 ## Reflection
-
+### Interpretation of Results
 ### Limitations and future directions
 
 ## Questions for feedback
 
-- Is it acceptable to manually created a bbox of areas of interest (the delmarva and south nj regions)? When I initially divided regions by state, the area was too wide and having observations too far apart north and south biased the data.
+- Is it acceptable to manually created a bbox of the areas of interest (the delmarva and south nj regions)? When I initially divided regions by state, the area was too wide and having observations too far apart north and south biased the data.
 - How much of the code should be visible in the blog post? From loading libraries to reading/transforming data, to plotting graphs. Is code-fold enough? Should figures be rendered elsewhere and just pasted in?
 
-## References
+## References  

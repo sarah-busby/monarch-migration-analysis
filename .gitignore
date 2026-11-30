@@ -1,6 +1,8 @@
 # Data folder
 /data
 
+# Exploratory analysis
+/scratch
 
 # History files
 .Rhistory
