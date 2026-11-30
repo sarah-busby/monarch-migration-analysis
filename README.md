@@ -2,6 +2,8 @@
 
 This repository analyzes shifting trends in eastern monarch migration patterns over time. It specifically explores temperature's affect on migration timing.
 
+**Author:** Sarah Busby
+**Last Updated:** November, 29th 2026
 **Link to blog post:** https://sarah-busby.github.io/monarch-migration-analysis/reports/monarch-analysis.html
 
 ## Repository structure
@@ -22,7 +24,7 @@ This repository analyzes shifting trends in eastern monarch migration patterns o
 
 ## Data Access
 
-The citizen science monarch migration data is collected through [Journey North](https://journeynorth.org/). The published data package of observations from 1996-2020 is hosted on the [Environmental Data Initiative (EDI)](https://portal.edirepository.org/nis/home.jsp). Data download and metadata can be found [here](https://portal.edirepository.org/nis/mapbrowse?packageid=edi.949.1). The raw Cape May Monarch Survey Data from Culbertson et al. 2021 can be downloaded (here)\[https://data.mendeley.com/datasets/x33js8jt4t/1\] through Mendeley Data. North East average temperature data was retrieved through NOAA's Regional Time Series Climate Modeling website available [here](https://www.ncei.noaa.gov/access/monitoring/climate-at-a-glance/regional/time-series/101/tavg/2/10/1992-2020).
+The citizen science monarch migration data is collected through [Journey North](https://journeynorth.org/). The published data package of observations from 1996-2020 is hosted on the [Environmental Data Initiative (EDI)](https://portal.edirepository.org/nis/home.jsp). Data download and metadata can be found [here](https://portal.edirepository.org/nis/mapbrowse?packageid=edi.949.1). The raw Cape May Monarch Survey Data from Culbertson et al. 2021 can be downloaded [here](https://data.mendeley.com/datasets/x33js8jt4t/1) through Mendeley Data. North East average temperature data was retrieved through NOAA's Regional Time Series Climate Modeling website available [here](https://www.ncei.noaa.gov/access/monitoring/climate-at-a-glance/regional/time-series/101/tavg/2/10/1992-2020).
 
 ## Analysis and Rendering
 

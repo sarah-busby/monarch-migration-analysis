@@ -1,6 +1,6 @@
 ---
 title: "Monitoring Monarch Migration"
-description: "Exploring temperature as a driver for changing monarch migration patterns through citizen science data"
+description: "Exploring temperature as a driver for changing monarch migration patterns through community science data"
 date: 11-29-2026
 author:
     - name: Sarah Busby
@@ -13,9 +13,10 @@ bibliography: references.bib
 
 ![Monarch butterfly roost, Jessica Bolser/USFWS, Public Domain, https://www.fws.gov/media/monarch-butterfly-roost](../images/usfws-monarch-butterfly-roost-medium.jpg)
 
-Traveling up to 3,000 miles to reach their winter homes, Eastern monarch butterflies have one of the most unique migration patterns in the animal kingdom[@usdamonarch]. These charasmatic insects have captured the attention of scientists and the general public alike. 
+Traveling up to 3,000 miles to reach their winter homes, Eastern monarch butterflies (_Danaus plexippus_) have one of the most unique migration patterns in the animal kingdom [@usdamonarch]. These charasmatic insects have captured the attention of scientists and the general public alike. Recent research has found peak fall migration days are shifting later in the season at long-term monitoring sights [@culbertson2021longterm]. One potenital driver is increasing temperatures along their migration route allowing them to stay longer in their northern ranges. With overwintering populations declining in central Mexico, there is concern phenological changes in monarch migration could affect the species' ability to make the journey. In this analysis, I investigate the causal relationship of temperature on the timing of fall migration through citizen science monarch observations.
 
 ## Background
+[Journey North](https://journeynorth.org/) is one of many citizen science programs that encourages community members to record monarch (and other migratory species) sightings and upload observations to their database.
 
 Explored in cape may observation [@culbertson2021longterm]. In their paper, they found the NE average September-October temperature to
 
@@ -39,14 +40,14 @@ flowchart LR
   G(Pesticide use) --> E
 ```
 
-Based on previous work, I will be using NE average September/October temperature as a predictor for the time of fall migration (using the day of migration midpoint as a proxy). Migration midpoint will be measured in day of the year and average temperature is in Farenheit.
+Based on previous work, I will be using the North East region's average September/October temperature as a predictor for the time of fall migration (using the day of migration midpoint as a proxy). Migration midpoint will be measured in day of the year and average temperature is in Farenheit.
 
 ## Statistical Model
 
 The model is: 
 $$
 \begin{aligned}
-\text{MigrationMidpoint} &= \beta_0 + \beta_1 \text{AvgTemp} +\epsilon \\
+\text{MigrationMidpoint} &= \beta_0 + \beta_1 \text{AvgTemp} + \beta_2 \text{Region}+ \epsilon \\
 \epsilon &\sim Normal(0, \sigma)
 \end{aligned}
 $$ MigrationMidpoint is Now that we have our model, we can prepare the data for the analysis.
@@ -277,6 +278,7 @@ ggplot(peninsula_monarchs,
 ## Questions for feedback
 
 - Is it acceptable to manually created a bbox of the areas of interest (the delmarva and south nj regions)? When I initially divided regions by state, the area was too wide and having observations too far apart north and south biased the data.
+- Does it makes sense to run both regions through one model or show them each separately with their own model?
 - How much of the code should be visible in the blog post? From loading libraries to reading/transforming data, to plotting graphs. Is code-fold enough? Should figures be rendered elsewhere and just pasted in?
 
 ## References  
