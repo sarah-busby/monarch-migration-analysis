@@ -18,11 +18,14 @@ Traveling up to 3,000 miles to reach their winter homes, Eastern monarch butterf
 ## Background
 [Journey North](https://journeynorth.org/) is one of many citizen science programs that encourages community members to record monarch (and other migratory species) sightings and upload observations to their database.
 
-Explored in cape may observation [@culbertson2021longterm]. In their paper, they found the NE average September-October temperature to
+Explored in cape may observation [@culbertson2021longterm]. In their paper, they found the NE average September-October temperature as a sigificant predictor to the timing of midpoint migration. 
 
-## Intro research question/analysis
+- While there are limited amount of long term monitoring sites for monarchs, citizen science has the potential to increase spatial coverage for monitoring changes in migration patterns
+- Interested in seeing if the same pattern can be seen in citizen science data
 
-Researchers and monitoring groups have noticed a shift in peak migration
+## Research question
+
+Does North East average September/October temperature affect the timing of fall monarch migration near Cape May as observed by citizen scientists?
 
 ## Summary of model variables and relationships (DAG)
 
@@ -50,7 +53,8 @@ $$
 \text{MigrationMidpoint} &= \beta_0 + \beta_1 \text{AvgTemp} + \beta_2 \text{Region}+ \epsilon \\
 \epsilon &\sim Normal(0, \sigma)
 \end{aligned}
-$$ MigrationMidpoint is Now that we have our model, we can prepare the data for the analysis.
+$$ 
+Now that we have our model, we can prepare the data for the analysis.
 
 ## Prepare Data
 
@@ -104,27 +108,33 @@ NE_avg_temp <- read_noaa_avg_temp("NE_avg_temp_sep_oct.csv")
 ```
 
 ```{r}
-# Filter Journey North Observations to NJ fall migration observations
-# Filter desired area of interest (NJ)
-new_jersey <- states |> filter(NAME == 'New Jersey')
+# Filter Journey North Observations to Southern NJ
+# Set bbox
+southern_nj_bbox  <- st_bbox(
+  c(
+    xmin = -75.701294,
+    ymin = 38.917738,
+    xmax = -73.932495,
+    ymax = 40.472245
+  ),
+  crs = 4326
+)
 
-# Fall migration monarch sightings in nj
-nj_monarchs <- st_filter(monarchs, new_jersey, .predicate = st_intersects) |> 
-    st_drop_geometry() 
+# Filter JN monarchs to bbox
+south_nj_monarchs <- st_filter(monarchs, st_transform(st_as_sfc(southern_nj_bbox), crs = 4326), .predicate = st_intersects) |> 
+    st_drop_geometry()
 ```
 
 ## Explore data
 
-### Calculate midpoint for cape may and NJ data
+### Calculate midpoint for cape may station and Journey North South Jersey data
 
 ```{r}
 # Calculate Cape May midpoint migration number for each year
 cape_may_midpoint <- calculate_midpoint(cape_may_monarchs)
-```
 
-```{r}
-# Calculate Journey North NJ midpoint migration number for each year
-nj_monarchs_midpoint <- calculate_midpoint(nj_monarchs)
+# Calculate Journey North Southern NJ midpoint migration number for each year
+south_nj_midpoints <- calculate_midpoint(south_nj_monarchs)
 ```
 
 ### Visualize trend over time
@@ -141,27 +151,13 @@ ggplot(cape_may_midpoint,
 ```{r}
 #| code-fold: true
 # Plot Journy North NJ midpoints over time
-ggplot(nj_monarchs_midpoint,
+ggplot(south_nj_midpoints,
     aes(x=year, y=dayofyear)) +
         geom_point() +
-        labs(title="Migration Midpoint over the years - Journey North (NJ)")
+        labs(title="Migration Midpoint over the years - Journey North (South NJ)")
 ```
 
 ## Analysis
-
-```{r}
-# Join NE avg temp to JN observations by year
-nj_midpoint_temp <- add_temp(nj_monarchs_midpoint, NE_avg_temp) 
-```
-
-```{r}
-nj_midpoint_lm <- lm(dayofyear ~ avg_temp, nj_midpoint_temp)
-summary(nj_midpoint_lm)
-coefs = coef(nj_midpoint_lm)
-
-ggplot(nj_midpoint_temp, aes(x=avg_temp, y=dayofyear)) + geom_point() +
-    geom_abline(intercept = coefs[1], slope = coefs[2])
-```
 
 ```{r}
 # Join NE avg temp to Cape May observations by year
@@ -175,41 +171,6 @@ coefs = coef(cape_may_midpoint_lm)
 
 ggplot(cape_may_midpoint_temp, aes(x=avg_temp, y=dayofyear)) + geom_point() +
     geom_abline(intercept = coefs[1], slope = coefs[2])
-```
-
-### Plot NJ OBS
-
-```{r}
-southern_nj_bbox  <- st_bbox(
-  c(
-    xmin = -75.701294,
-    ymin = 38.917738,
-    xmax = -73.932495,
-    ymax = 40.472245
-  ),
-  crs = 4326
-)
-# tm_shape(new_jersey, bbox = southern_nj_bbox) +
-#     tm_polygons(fill = "lightgrey") +
-# tm_shape(nj_monarchs, bbox = southern_nj_bbox) +
-#     tm_dots(fill="year") +
-#     tm_title("NJ Fall Monarch Migration Sightings (1997-2020)")
-    
-```
-
-```{r}
-# Filter JN monarchs to bbox
-south_nj_monarchs <- st_filter(monarchs, st_transform(st_as_sfc(southern_nj_bbox), crs = 4326), .predicate = st_intersects) |> 
-    st_drop_geometry()
-```
-
-```{r}
-south_nj_midpoints <- calculate_midpoint(south_nj_monarchs)
-
-ggplot(south_nj_midpoints,
-    aes(x=year, y=dayofyear)) +
-        geom_point() +
-        labs(title="Migration Midpoint over the years - Journey North (South NJ)")
 ```
 
 ```{r}
@@ -270,15 +231,19 @@ ggplot(peninsula_monarchs,
         geom_abline(intercept = coefs[1]+coefs[3], slope = coefs[2], color='lightblue')
 ```
 
+## Interpretation of Results
+- Significant results for long-term research site at Cape May.
+- Not significant results from citizen-science data - cannot conclude evidence for hypothesis
+- Citizen science data "more noisy" than long-term site. Could be due to biases in data collection rather than lack of relationship (e.g. Number of counts estimated for each observation)
+- Alternatively, perhaps another variable could have a more siginficant affect on timing. e.g. pesticides, invasive milkweed, extreme weather events
 
-## Reflection
-### Interpretation of Results
-### Limitations and future directions
+## Future directions
+- Explore trends in different regions of the monarch range/data. Look for pesticide/extreme weather data to add to model. Look into other weather summaries e.g. minimum temperature.
 
 ## Questions for feedback
 
-- Is it acceptable to manually created a bbox of the areas of interest (the delmarva and south nj regions)? When I initially divided regions by state, the area was too wide and having observations too far apart north and south biased the data.
-- Does it makes sense to run both regions through one model or show them each separately with their own model?
+- Initially I just tested the "southern new jersey" observations in a model. As a stretch goal, I included a second region, the "delmarva" penninsula (where many monarchs go after Cape May/the tip of Jersey). Does it makes sense to run both regions through one model or show them each separately with their own model?
+- Is it acceptable to manually created a bbox of the areas of interest (the south nj/delmarva regions)? When I initially divided regions by state, the area was too wide and having observations too far apart north and south biased the data.
 - How much of the code should be visible in the blog post? From loading libraries to reading/transforming data, to plotting graphs. Is code-fold enough? Should figures be rendered elsewhere and just pasted in?
 
 ## References  
