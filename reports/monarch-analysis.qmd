@@ -16,9 +16,11 @@ bibliography: references.bib
 Traveling up to 3,000 miles to reach their winter homes, Eastern monarch butterflies (_Danaus plexippus_) have one of the most unique migration patterns in the animal kingdom [@usdamonarch]. These charasmatic insects have captured the attention of scientists and the general public alike. Recent research has found peak fall migration days are shifting later in the season at long-term monitoring sights [@culbertson2021longterm]. One potenital driver is increasing temperatures along their migration route allowing them to stay longer in their northern ranges. With overwintering populations declining in central Mexico, there is concern phenological changes in monarch migration could affect the species' ability to make the journey. In this analysis, I investigate the causal relationship of temperature on the timing of fall migration through citizen science monarch observations.
 
 ## Background
-[Journey North](https://journeynorth.org/) is one of many citizen science programs that encourages community members to record monarch (and other migratory species) sightings and upload observations to their database.
+Each fall, thousands of monarch pass through Cape May, New Jersey, as the peninsula forms a natural bottleneck along the eastern migration route down the Atlantic Coast. Explored in cape may observation [@culbertson2021longterm]. In their paper, they found the NE average September-October temperature as a sigificant predictor to the timing of midpoint migration. 
 
-Explored in cape may observation [@culbertson2021longterm]. In their paper, they found the NE average September-October temperature as a sigificant predictor to the timing of midpoint migration. 
+[Journey North](https://journeynorth.org/) is one of many citizen science programs that encourages community members to record monarch (and other migratory species) sightings and upload observations to their database. The project not only encourages the public engage and take notice of the incredible animal journeys around them, but it also creates 
+
+
 
 - While there are limited amount of long term monitoring sites for monarchs, citizen science has the potential to increase spatial coverage for monitoring changes in migration patterns
 - Interested in seeing if the same pattern can be seen in citizen science data
@@ -31,8 +33,9 @@ Does North East average September/October temperature affect the timing of fall 
 
 ```{mermaid}
 flowchart LR
-  A{Average temperature} --> B{Time of fall migration}
+  A{NE average Sept/Oct temperature} --> B{Measured midpoint of fall migration}
   C(Year) --> A
+  C --> B
   A --> D(Precipitation)
   D --> B
   D --> E(Flower presence)
@@ -50,7 +53,7 @@ Based on previous work, I will be using the North East region's average Septembe
 The model is: 
 $$
 \begin{aligned}
-\text{MigrationMidpoint} &= \beta_0 + \beta_1 \text{AvgTemp} + \beta_2 \text{Region}+ \epsilon \\
+\text{MigrationMidpoint} &= \beta_0 + \beta_1 \text{AvgTemp} + \beta_2 \text{Region}+\beta_3 \text{Year}+\epsilon \\
 \epsilon &\sim Normal(0, \sigma)
 \end{aligned}
 $$ 
