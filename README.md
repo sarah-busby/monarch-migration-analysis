@@ -1,6 +1,6 @@
 # Monarch Migration Analysis
 
-This repository analyzes shifting trends in eastern monarch migration patterns over time. It specifically explores temperature's affect on migration timing.
+This repository analyzes shifting trends in eastern monarch migration patterns over time. It specifically explores temperature's affect on migration timing in the context of community science collected data.
 
 **Author:** Sarah Busby
 **Last Updated:** December 9th 2026
