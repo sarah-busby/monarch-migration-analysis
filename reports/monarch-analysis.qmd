@@ -293,4 +293,4 @@ Alternatively, perhaps another variable could have a more siginficant affect on 
 ## Future Directions
 Future directions for this project would be to explore trends in different regions of the eastern monarch range and compare timing relative to northern temperature averages. Additionally, one could explore correlations with other weather summaries (e.g. minimum temperature). Another direction would be to include data on extreme weather or pesticide use in the surrounding region to the model. Finally, it would be interesting to explore these trends with other community science data from platforms like iNaturalist, which has an even greater user base than Journey North.
 
-## References
+## References 
