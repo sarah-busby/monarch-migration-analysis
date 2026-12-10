@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="author" content="Sarah Busby">
-<meta name="dcterms.date" content="2026-12-09">
+<meta name="dcterms.date" content="2026-12-10">
 <meta name="description" content="Exploring temperature as a driver for changing monarch migration patterns through community science data">
 
 <title>Monitoring Monarch Migration</title>
@@ -172,7 +172,7 @@ window.Quarto = {
     <div>
     <div class="quarto-title-meta-heading">Published</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 9, 2026</p>
+      <p class="date">December 10, 2026</p>
     </div>
   </div>
   
@@ -341,19 +341,16 @@ window.Quarto = {
 <details class="code-fold">
 <summary>Plot Migration Midpoints Over Time</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Set theme</span></span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="fu">theme_set</span>(<span class="fu">theme_gray</span>() <span class="sc">+</span></span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">theme</span>(</span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">panel.background =</span> <span class="fu">element_rect</span>(<span class="at">fill =</span> <span class="st">"#f0ce98"</span>, <span class="at">color =</span> <span class="cn">NA</span>) </span>
-<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>  ))</span>
-<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Plot Cape May midpoints over time</span></span>
-<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(cape_may_midpoint,</span>
-<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>    <span class="fu">aes</span>(<span class="at">x =</span> year, <span class="at">y =</span> dayofyear)) <span class="sc">+</span></span>
-<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>        <span class="fu">geom_point</span>() <span class="sc">+</span></span>
-<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>        <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Migration Midpoint over the years - Cape May Station"</span>,</span>
-<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>             <span class="at">x =</span> <span class="st">"Year"</span>,</span>
-<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>             <span class="at">y =</span> <span class="st">"Day of migration midpoint</span><span class="sc">\n</span><span class="st">(day of year)"</span></span>
-<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a>            )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="fu">theme_set</span>(<span class="fu">theme_gray</span>())</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Plot Cape May midpoints over time</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(cape_may_midpoint,</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>    <span class="fu">aes</span>(<span class="at">x =</span> year, <span class="at">y =</span> dayofyear)) <span class="sc">+</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>        <span class="fu">geom_point</span>() <span class="sc">+</span></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>        <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Migration Midpoint over the years - Cape May Station"</span>,</span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>             <span class="at">x =</span> <span class="st">"Year"</span>,</span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>             <span class="at">y =</span> <span class="st">"Day of migration midpoint</span><span class="sc">\n</span><span class="st">(day of year)"</span></span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>            )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
 <div>
@@ -381,7 +378,7 @@ window.Quarto = {
 </div>
 </div>
 </div>
-<p>From the initial plots, both sources of data appear to show a delay in midpoint migration as years increase. The Cape May Station observations show a clearer trend while the Journey North data appears slightly noisier. The visualizations confirm that midpoint migration dates fall within a seasonal window, with day of year ranging between 250-290. With the raw data visualized, we can move on to the statistical model.</p>
+<p>From the initial plots, both sources of data appear to show a delay in midpoint migration as years increase. The Cape May Station observations show a clearer trend while the Journey North data appears slightly noisier. Cape May observations span from 1992 to 2020, while the Journey North observations for this region begin in 2000. The visualizations confirm that midpoint migration dates fall within a seasonal window, with day of year ranging between 250-290. With the raw data visualized, we can move on to the statistical model.</p>
 </section>
 </section>
 <section id="statistical-model" class="level2">
@@ -462,13 +459,16 @@ window.Quarto = {
 <summary>Define and Plot Cape May Model</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>coefs <span class="ot">=</span> <span class="fu">coef</span>(cape_may_midpoint_lm)</span>
 <span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(cape_may_midpoint_temp, <span class="fu">aes</span>(<span class="at">x=</span>avg_temp, <span class="at">y=</span>dayofyear)) <span class="sc">+</span></span>
-<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_point</span>() <span class="sc">+</span></span>
-<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_abline</span>(<span class="at">intercept =</span> coefs[<span class="dv">1</span>], <span class="at">slope =</span> coefs[<span class="dv">2</span>], <span class="at">color =</span> <span class="st">"darkgreen"</span>, <span class="at">linewidth =</span> <span class="fl">1.2</span>) <span class="sc">+</span></span>
-<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>    <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Migration midpoint relative to average NE Sept/Oct temperature</span><span class="sc">\n</span><span class="st"> 1992-2020 Cape May Station"</span>,</span>
-<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>         <span class="at">x =</span> <span class="st">"Average NE Sept/Oct temperature</span><span class="sc">\n</span><span class="st">(°F)"</span>,</span>
-<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>         <span class="at">y =</span> <span class="st">"Day of migration midpoint</span><span class="sc">\n</span><span class="st">(day of year)"</span></span>
-<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>        )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>cm_model <span class="ot">&lt;-</span> <span class="fu">ggpredict</span>(cape_may_midpoint_lm, <span class="at">terms=</span><span class="st">'avg_temp'</span>)</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(cm_model, <span class="fu">aes</span>(<span class="at">x =</span> x, <span class="at">y =</span> predicted)) <span class="sc">+</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_ribbon</span>(<span class="fu">aes</span>(<span class="at">ymin =</span> conf.low, <span class="at">ymax =</span> conf.high), <span class="at">alpha =</span> <span class="fl">0.2</span>, <span class="at">fill =</span> <span class="st">'darkgreen'</span>) <span class="sc">+</span></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">color =</span> <span class="st">'darkgreen'</span>, <span class="at">linewidth =</span> <span class="fl">1.2</span>) <span class="sc">+</span></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">data =</span> cape_may_midpoint_temp, <span class="fu">aes</span>(<span class="at">x =</span> avg_temp, <span class="at">y =</span> dayofyear)) <span class="sc">+</span> </span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"Northeast Fall Average Temperature</span><span class="sc">\n</span><span class="st">(°F)"</span>,</span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"Migration Midpoint</span><span class="sc">\n</span><span class="st">(Day of Year)"</span>,</span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"Migration midpoint relative to average NE Sept/Oct temperature</span><span class="sc">\n</span><span class="st"> 1992-2020 Cape May Station"</span></span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
 <div>
@@ -485,7 +485,7 @@ window.Quarto = {
 </section>
 <section id="journey-north-model-results" class="level3">
 <h3 class="anchored" data-anchor-id="journey-north-model-results">Journey North Model Results</h3>
-<p>As an additional step for the community science data, total observations per year will be calculated and added.</p>
+<p>As an additional step for the community science data, total observations per year will be calculated and added to the model.</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Calculate yearly observations for Journey North</summary>
@@ -586,13 +586,14 @@ window.Quarto = {
 </section>
 <section id="interpretation-1" class="level3">
 <h3 class="anchored" data-anchor-id="interpretation-1">Interpretation</h3>
-<p>The results of the Journey North model suggest each increase in degrees Fahrenheit of average NE fall temperature delayed midpoint migration timing by almost a fifth of a day (0.18). With a relatively large p-value of 0.88, we fail to reject the null hypothesis for community science data.</p>
+<p>The results of the Journey North model suggest each increase in degrees Fahrenheit of average Northeast fall temperature delayed migration midpoint timing by almost a fifth of a day (0.18). With a relatively large p-value of 0.88, we fail to reject the null hypothesis for community science data. From this model, we cannot conclude evidence for a relationship between Northeast average temperature and migration timing.</p>
 </section>
 </section>
 <section id="discussion" class="level2">
 <h2 class="anchored" data-anchor-id="discussion">Discussion</h2>
 <p>While both data sources resulted in models that predicted a positive correlation between Northeastern average fall temperature and migration midpoint, the scale of that relationship and the statistical significance varied greatly.</p>
-<p>The lack of a significant correlation in the community science data could be due to biases in data collection rather than lack of relationship between temperature and migration timing. For example, this model uses counts per observation as a key aspect of calculating the midpoint of migration. Observer estimates of how many individual monarchs are present may vary greatly between community users (e.g.&nbsp;1,000 versus 5,000). Additionally, the community science data includes a much larger region than the Cape May observations. It is possible that observations from more northern or inland sections could be skewing the data and their impacts on the calculated midpoint are not reflected in the model.</p>
+<p>The lack of a significant correlation in the community science data could be due to biases in data collection rather than lack of relationship between temperature and migration timing. For example, this model uses counts per observation as a key aspect of calculating the midpoint of migration. Observer estimates of how many individual monarchs are present may vary greatly between community users (e.g.&nbsp;1,000 versus 5,000). Journey North participation in this region varied greatly throughout the years. Some midpoints are calculated from a single observation for that year (i.e.&nbsp;2000, 2003, and 2004). With a relatively small database that is still growing, there may not have been enough data from these years to supress the noise of observer input variance.</p>
+<p>Additionally, the community science data includes a much larger region than the Cape May observations. It is possible that observations from more northern or inland sections could be skewing the data and their impacts on the calculated midpoint are not reflected in the model.</p>
 <p>Alternatively, perhaps another variable could have a more siginficant affect on timing when looking at migration patterns at a broader spatial scale. Potential factors that may impact migration timing could be pesticide use, the presence of invasive milkweed or other sources of nectar, or extreme weather events.</p>
 </section>
 <section id="future-directions" class="level2">

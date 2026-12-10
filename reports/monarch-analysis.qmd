@@ -1,7 +1,7 @@
 ---
 title: "Monitoring Monarch Migration"
 description: "Exploring temperature as a driver for changing monarch migration patterns through community science data"
-date: 12-9-2026
+date: 12-10-2026
 author:
     - name: Sarah Busby
       url: https://sarah-busby.github.io
@@ -170,10 +170,7 @@ south_nj_midpoints <- calculate_midpoint(south_nj_monarchs)
 #| code-fold: true
 #| code-summary: 'Plot Migration Midpoints Over Time'
 # Set theme
-theme_set(theme_gray() +
-    theme(
-    panel.background = element_rect(fill = "#f0ce98", color = NA) 
-  ))
+theme_set(theme_gray())
 
 # Plot Cape May midpoints over time
 ggplot(cape_may_midpoint,
@@ -194,7 +191,7 @@ ggplot(south_nj_midpoints,
             )
 ```
 
-From the initial plots, both sources of data appear to show a delay in midpoint migration as years increase. The Cape May Station observations show a clearer trend while the Journey North data appears slightly noisier. The visualizations confirm that midpoint migration dates fall within a seasonal window, with day of year ranging between 250-290. With the raw data visualized, we can move on to the statistical model.
+From the initial plots, both sources of data appear to show a delay in midpoint migration as years increase. The Cape May Station observations show a clearer trend while the Journey North data appears slightly noisier. Cape May observations span from 1992 to 2020, while the Journey North observations for this region begin in 2000. The visualizations confirm that midpoint migration dates fall within a seasonal window, with day of year ranging between 250-290. With the raw data visualized, we can move on to the statistical model.
 
 ## Statistical Model
 
@@ -229,19 +226,22 @@ cape_may_midpoint_lm |>
     caption = "Linear Regression of NE Average Temperature on Monarch Migration Midpoint (Cape May Station)")
 coefs = coef(cape_may_midpoint_lm)
 
-ggplot(cape_may_midpoint_temp, aes(x=avg_temp, y=dayofyear)) +
-    geom_point() +
-    geom_abline(intercept = coefs[1], slope = coefs[2], color = "darkgreen", linewidth = 1.2) +
-    labs(title = "Migration midpoint relative to average NE Sept/Oct temperature\n 1992-2020 Cape May Station",
-         x = "Average NE Sept/Oct temperature\n(°F)",
-         y = "Day of migration midpoint\n(day of year)"
-        )
+cm_model <- ggpredict(cape_may_midpoint_lm, terms='avg_temp')
+ggplot(cm_model, aes(x = x, y = predicted)) +
+  geom_ribbon(aes(ymin = conf.low, ymax = conf.high), alpha = 0.2, fill = 'darkgreen') +
+  geom_line(color = 'darkgreen', linewidth = 1.2) +
+  geom_point(data = cape_may_midpoint_temp, aes(x = avg_temp, y = dayofyear)) + 
+  labs(
+    x = "Northeast Fall Average Temperature\n(°F)",
+    y = "Migration Midpoint\n(Day of Year)",
+    title = "Migration midpoint relative to average NE Sept/Oct temperature\n 1992-2020 Cape May Station"
+  )
 ```
 ### Interpretation
 The results of our replicated Cape May model suggests each increase in degree Fahrenheit correlates with almost a 2 day delay in midpoint migration. With a significant p-value of 0.01, we reject the null hypothesis that there is no relationship between temperature and migration timing and find evidence to support a positive relationship. Now, we will see if these results can be replicated with the Journey North observations. 
 
 ### Journey North Model Results
-As an additional step for the community science data, total observations per year will be calculated and added.
+As an additional step for the community science data, total observations per year will be calculated and added to the model.
 
 ```{r}
 #| code-fold: true
@@ -279,12 +279,14 @@ ggplot(jn_model, aes(x = x, y = predicted)) +
 ```
 
 ### Interpretation
-The results of the Journey North model suggest each increase in degrees Fahrenheit of average NE fall temperature delayed midpoint migration timing by almost a fifth of a day (0.18). With a relatively large p-value of 0.88, we fail to reject the null hypothesis for community science data. 
+The results of the Journey North model suggest each increase in degrees Fahrenheit of average Northeast fall temperature delayed migration midpoint timing by almost a fifth of a day (0.18). With a relatively large p-value of 0.88, we fail to reject the null hypothesis for community science data. From this model, we cannot conclude evidence for a relationship between Northeast average temperature and migration timing.
 
 ## Discussion
 While both data sources resulted in models that predicted a positive correlation between Northeastern average fall temperature and migration midpoint, the scale of that relationship and the statistical significance varied greatly.    
 
-The lack of a significant correlation in the community science data could be due to biases in data collection rather than lack of relationship between temperature and migration timing. For example, this model uses counts per observation as a key aspect of calculating the midpoint of migration. Observer estimates of how many individual monarchs are present may vary greatly between community users (e.g. 1,000 versus 5,000). Additionally, the community science data includes a much larger region than the Cape May observations. It is possible that observations from more northern or inland sections could be skewing the data and their impacts on the calculated midpoint are not reflected in the model.  
+The lack of a significant correlation in the community science data could be due to biases in data collection rather than lack of relationship between temperature and migration timing. For example, this model uses counts per observation as a key aspect of calculating the midpoint of migration. Observer estimates of how many individual monarchs are present may vary greatly between community users (e.g. 1,000 versus 5,000). Journey North participation in this region varied greatly throughout the years. Some midpoints are calculated from a single observation for that year (i.e. 2000, 2003, and 2004). With a relatively small database that is still growing, there may not have been enough data from these years to supress the noise of observer input variance.
+
+Additionally, the community science data includes a much larger region than the Cape May observations. It is possible that observations from more northern or inland sections could be skewing the data and their impacts on the calculated midpoint are not reflected in the model.  
 
 Alternatively, perhaps another variable could have a more siginficant affect on timing when looking at migration patterns at a broader spatial scale. Potential factors that may impact migration timing could be pesticide use, the presence of invasive milkweed or other sources of nectar, or extreme weather events.
 
