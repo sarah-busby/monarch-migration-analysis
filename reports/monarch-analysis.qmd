@@ -69,6 +69,9 @@ library(knitr)
 library(ggeffects)
 library(here)
 source(here("R", "functions.R"))
+
+# Set theme
+theme_set(theme_gray())
 ```
 
 ### Culbertson et al. Data
@@ -169,9 +172,6 @@ south_nj_midpoints <- calculate_midpoint(south_nj_monarchs)
 ```{r}
 #| code-fold: true
 #| code-summary: 'Plot Migration Midpoints Over Time'
-# Set theme
-theme_set(theme_gray())
-
 # Plot Cape May midpoints over time
 ggplot(cape_may_midpoint,
     aes(x = year, y = dayofyear)) +
@@ -237,6 +237,7 @@ ggplot(cm_model, aes(x = x, y = predicted)) +
     title = "Migration midpoint relative to average NE Sept/Oct temperature\n 1992-2020 Cape May Station"
   )
 ```
+
 ### Interpretation
 The results of our replicated Cape May model suggests each increase in degree Fahrenheit correlates with almost a 2 day delay in midpoint migration. With a significant p-value of 0.01, we reject the null hypothesis that there is no relationship between temperature and migration timing and find evidence to support a positive relationship. Now, we will see if these results can be replicated with the Journey North observations. 
 
