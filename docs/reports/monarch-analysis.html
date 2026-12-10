@@ -219,7 +219,6 @@ window.Quarto = {
   D --&gt; E(Flower presence)
   E --&gt; B
   A --&gt; E
- 
   G(Pesticide use) --&gt; E
   C --&gt; H(Observer Effort)
 </pre>
@@ -228,17 +227,9 @@ window.Quarto = {
 </div>
 </div>
 </div>
-<p>Based on previous work, I will be using the Northeast region’s average September/October temperature as a predictor for the time of fall migration (using the day of migration midpoint as a proxy). Migration midpoint will be measured in day of the year and average temperature is in Farenheit.</p>
-</section>
-<section id="statistical-model" class="level2">
-<h2 class="anchored" data-anchor-id="statistical-model">Statistical Model</h2>
-<p>The model is: <span class="math display">\[
-\begin{aligned}
-\text{MigrationMidpoint} &amp;= \beta_0 + \beta_1 \text{AvgTemp} + \beta_2 \text{Region}+\beta_3 \text{Year}+\epsilon \\
-\epsilon &amp;\sim Normal(0, \sigma)
-\end{aligned}
-\]</span></p>
-<p>Now that we have our model, we can prepare the data for the analysis.</p>
+<p>Based on previous work, I will be using the Northeast region’s average September/October temperature as a predictor for the time of fall migration (using the day of migration midpoint as a proxy). Migration midpoint will be measured in day of the year and average temperature is in Farenheit. To test this relationship, I will be using a linear regression model where the response, the midpoint day of year, will be treated as continuous. While day of year is technically measured as a discrete integer (1-366), the fall migration events occur along a continuous temporal gradient within a seasonal window appropriate for a linear regression. This model assumes that the relationship between temperature and midpoint timing is linear and that the residuals are normally distributed.</p>
+<p>In this model, year acts as a confounder since NE temperature trends warmer as years go on and Journey North participation increased over time. To account for this potential bias in observer effort, I will include the total number of observations in a year for the community science data into the model.</p>
+<p>From this model, NE temperature may impact precipitation and flower presence. Heavy storms can delay monarch crossings over the Atlantic while increased nectar sources may entice them to linger in their northern ranges. For the purposes of this analysis, these mediators will be excluded from the linear regression model to measure the total effect of changing Northeastern temperature on migration timing. With our variables determined, we can move on to preparing the data.</p>
 </section>
 <section id="prepare-data" class="level2">
 <h2 class="anchored" data-anchor-id="prepare-data">Prepare Data</h2>
@@ -331,7 +322,7 @@ window.Quarto = {
 </section>
 </section>
 <section id="explore-data" class="level2">
-<h2 class="anchored" data-anchor-id="explore-data">Explore data</h2>
+<h2 class="anchored" data-anchor-id="explore-data">Explore Data</h2>
 <p>Before conducting the analysis, let’s visualize how the migration midpoint has changed overtime at the Cape May station and through Journey North Observations.</p>
 <section id="calculate-midpoint-for-cape-may-station-and-journey-north-south-jersey-data" class="level3">
 <h3 class="anchored" data-anchor-id="calculate-midpoint-for-cape-may-station-and-journey-north-south-jersey-data">Calculate midpoint for Cape May station and Journey North South Jersey data</h3>
@@ -390,24 +381,41 @@ window.Quarto = {
 </div>
 </div>
 </div>
-<p>From the initial plots, both sources of data appear to show a delay in midpoint migration as years increase. The Cape May Station observations show a clearer trend while the Journey North data appears slightly noisier.</p>
+<p>From the initial plots, both sources of data appear to show a delay in midpoint migration as years increase. The Cape May Station observations show a clearer trend while the Journey North data appears slightly noisier. The visualizations confirm that midpoint migration dates fall within a seasonal window, with day of year ranging between 250-290. With the raw data visualized, we can move on to the statistical model.</p>
 </section>
+</section>
+<section id="statistical-model" class="level2">
+<h2 class="anchored" data-anchor-id="statistical-model">Statistical Model</h2>
+<p>The model for the community science observations is: <span class="math display">\[
+\begin{aligned}
+\text{MigrationMidpoint} &amp;= \beta_0 + \beta_1 \text{NEAvgTemp} + \beta_2 \text{YearlyObs}+\epsilon \\
+\epsilon &amp;\sim Normal(0, \sigma)
+\end{aligned}
+\]</span></p>
+<p>Now that we have our model, we can prepare the data for the analysis.</p>
 </section>
 <section id="analysis" class="level2">
 <h2 class="anchored" data-anchor-id="analysis">Analysis</h2>
-<p>Now that we have visualized both sets of data, we can</p>
+<section id="long-term-monitoring-model-results" class="level3">
+<h3 class="anchored" data-anchor-id="long-term-monitoring-model-results">Long term monitoring Model Results</h3>
+<p>First we will test the model with the Cape May long term monitoring data. Note that yearly observations is not included since it remains relatively constant over the years for the monitoring station.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Join NE avg temp to Cape May observations by year</span></span>
 <span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>cape_may_midpoint_temp <span class="ot">&lt;-</span> <span class="fu">add_temp</span>(cape_may_midpoint, NE_avg_temp)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <div class="cell">
+<details class="code-fold">
+<summary>Define and Plot Cape May Model</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>cape_may_midpoint_lm <span class="ot">&lt;-</span> <span class="fu">lm</span>(dayofyear <span class="sc">~</span> avg_temp, cape_may_midpoint_temp)</span>
 <span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Convert model summary to a clean table</span></span>
 <span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>cape_may_midpoint_lm <span class="sc">|&gt;</span> </span>
 <span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">tidy</span>(<span class="at">conf.int =</span> <span class="cn">TRUE</span>) <span class="sc">|&gt;</span></span>
-<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>    <span class="fu">kable</span>(<span class="at">digits =</span> <span class="dv">4</span>, <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">"Term"</span>, <span class="st">"Estimate"</span>, <span class="st">"Std. Error"</span>, <span class="st">"t-stat"</span>, <span class="st">"p-value"</span>, <span class="st">"95% CI Low"</span>, <span class="st">"95% CI High"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>    <span class="fu">kable</span>(<span class="at">digits =</span> <span class="dv">4</span>, <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">"Term"</span>, <span class="st">"Estimate"</span>, <span class="st">"Std. Error"</span>, <span class="st">"t-stat"</span>, <span class="st">"p-value"</span>, <span class="st">"95% CI Low"</span>, <span class="st">"95% CI High"</span>),</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">caption =</span> <span class="st">"Linear Regression of NE Average Temperature on Monarch Migration Midpoint (Cape May Station)"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
 <div class="cell-output-display">
 <table class="caption-top table table-sm table-striped small">
+<caption>Linear Regression of NE Average Temperature on Monarch Migration Midpoint (Cape May Station)</caption>
 <colgroup>
 <col style="width: 17%">
 <col style="width: 12%">
@@ -450,10 +458,18 @@ window.Quarto = {
 </tbody>
 </table>
 </div>
+<details class="code-fold">
+<summary>Define and Plot Cape May Model</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>coefs <span class="ot">=</span> <span class="fu">coef</span>(cape_may_midpoint_lm)</span>
 <span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(cape_may_midpoint_temp, <span class="fu">aes</span>(<span class="at">x=</span>avg_temp, <span class="at">y=</span>dayofyear)) <span class="sc">+</span> <span class="fu">geom_point</span>() <span class="sc">+</span></span>
-<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_abline</span>(<span class="at">intercept =</span> coefs[<span class="dv">1</span>], <span class="at">slope =</span> coefs[<span class="dv">2</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(cape_may_midpoint_temp, <span class="fu">aes</span>(<span class="at">x=</span>avg_temp, <span class="at">y=</span>dayofyear)) <span class="sc">+</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_point</span>() <span class="sc">+</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_abline</span>(<span class="at">intercept =</span> coefs[<span class="dv">1</span>], <span class="at">slope =</span> coefs[<span class="dv">2</span>], <span class="at">color =</span> <span class="st">"darkgreen"</span>, <span class="at">linewidth =</span> <span class="fl">1.2</span>) <span class="sc">+</span></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>    <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Migration midpoint relative to average NE Sept/Oct temperature</span><span class="sc">\n</span><span class="st"> 1992-2020 Cape May Station"</span>,</span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>         <span class="at">x =</span> <span class="st">"Average NE Sept/Oct temperature</span><span class="sc">\n</span><span class="st">(°F)"</span>,</span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>         <span class="at">y =</span> <span class="st">"Day of migration midpoint</span><span class="sc">\n</span><span class="st">(day of year)"</span></span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>        )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
 <div class="cell-output-display">
 <div>
 <figure class="figure">
@@ -462,25 +478,46 @@ window.Quarto = {
 </div>
 </div>
 </div>
+</section>
+<section id="interpretation" class="level3">
+<h3 class="anchored" data-anchor-id="interpretation">Interpretation</h3>
+<p>The results of our replicated Cape May model suggests each increase in degree Fahrenheit correlates with almost a 2 day delay in midpoint migration. With a significant p-value of 0.01, we reject the null hypothesis that there is no relationship between temperature and migration timing and find evidence to support a positive relationship. Now, we will see if these results can be replicated with the Journey North observations.</p>
+</section>
+<section id="journey-north-model-results" class="level3">
+<h3 class="anchored" data-anchor-id="journey-north-model-results">Journey North Model Results</h3>
+<p>As an additional step for the community science data, total observations per year will be calculated and added.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Join NE avg temp to Cape May observations by year</span></span>
-<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>south_nj_midpoint_temp <span class="ot">&lt;-</span> <span class="fu">add_temp</span>(south_nj_midpoints, NE_avg_temp)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<details class="code-fold">
+<summary>Calculate yearly observations for Journey North</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Calculate number of observations per year</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>south_nj_yearly_obs <span class="ot">&lt;-</span> south_nj_monarchs <span class="sc">|&gt;</span> <span class="fu">summarize</span>(<span class="at">yearly_obs =</span> <span class="fu">n</span>(), <span class="at">.by =</span> <span class="st">'year'</span>)</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>south_nj_midpoints <span class="ot">&lt;-</span> <span class="fu">left_join</span>(south_nj_midpoints, south_nj_yearly_obs, <span class="at">by =</span> <span class="st">'year'</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
 </div>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>south_nj_midpoint_lm <span class="ot">&lt;-</span> <span class="fu">lm</span>(dayofyear <span class="sc">~</span> avg_temp, south_nj_midpoint_temp)</span>
-<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>south_nj_midpoint_lm <span class="sc">|&gt;</span> </span>
-<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">tidy</span>(<span class="at">conf.int =</span> <span class="cn">TRUE</span>) <span class="sc">|&gt;</span></span>
-<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">kable</span>(<span class="at">digits =</span> <span class="dv">4</span>, <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">"Term"</span>, <span class="st">"Estimate"</span>, <span class="st">"Std. Error"</span>, <span class="st">"t-stat"</span>, <span class="st">"p-value"</span>, <span class="st">"95% CI Low"</span>, <span class="st">"95% CI High"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Join NE avg temp to Cape May observations by year</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>south_nj_midpoint_temp <span class="ot">&lt;-</span> <span class="fu">add_temp</span>(south_nj_midpoints, NE_avg_temp)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell">
+<details class="code-fold">
+<summary>Define and Plot Journey North Model</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>south_nj_midpoint_lm <span class="ot">&lt;-</span> <span class="fu">lm</span>(dayofyear <span class="sc">~</span> avg_temp <span class="sc">+</span> yearly_obs, south_nj_midpoint_temp)</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>south_nj_midpoint_lm <span class="sc">|&gt;</span> </span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">tidy</span>(<span class="at">conf.int =</span> <span class="cn">TRUE</span>) <span class="sc">|&gt;</span></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">kable</span>(<span class="at">digits =</span> <span class="dv">4</span>, <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">"Term"</span>, <span class="st">"Estimate"</span>, <span class="st">"Std. Error"</span>, <span class="st">"t-stat"</span>, <span class="st">"p-value"</span>, <span class="st">"95% CI Low"</span>, <span class="st">"95% CI High"</span>),</span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">caption =</span> <span class="st">"Linear Regression of NE Average Temperature on Monarch Migration Midpoint (Journey North Southern NJ)"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
 <div class="cell-output-display">
 <table class="caption-top table table-sm table-striped small">
+<caption>Linear Regression of NE Average Temperature on Monarch Migration Midpoint (Journey North Southern NJ)</caption>
 <colgroup>
-<col style="width: 17%">
+<col style="width: 16%">
 <col style="width: 12%">
 <col style="width: 15%">
-<col style="width: 10%">
+<col style="width: 11%">
 <col style="width: 11%">
 <col style="width: 15%">
-<col style="width: 17%">
+<col style="width: 16%">
 </colgroup>
 <thead>
 <tr class="header">
@@ -496,53 +533,48 @@ window.Quarto = {
 <tbody>
 <tr class="odd">
 <td style="text-align: left;">(Intercept)</td>
-<td style="text-align: right;">267.9701</td>
-<td style="text-align: right;">57.8657</td>
-<td style="text-align: right;">4.6309</td>
-<td style="text-align: right;">0.0002</td>
-<td style="text-align: right;">146.3988</td>
-<td style="text-align: right;">389.5415</td>
+<td style="text-align: right;">263.4774</td>
+<td style="text-align: right;">64.3163</td>
+<td style="text-align: right;">4.0966</td>
+<td style="text-align: right;">0.0008</td>
+<td style="text-align: right;">127.7819</td>
+<td style="text-align: right;">399.1728</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">avg_temp</td>
-<td style="text-align: right;">0.0898</td>
-<td style="text-align: right;">1.0330</td>
-<td style="text-align: right;">0.0870</td>
-<td style="text-align: right;">0.9317</td>
-<td style="text-align: right;">-2.0804</td>
-<td style="text-align: right;">2.2601</td>
+<td style="text-align: right;">0.1770</td>
+<td style="text-align: right;">1.1630</td>
+<td style="text-align: right;">0.1522</td>
+<td style="text-align: right;">0.8808</td>
+<td style="text-align: right;">-2.2768</td>
+<td style="text-align: right;">2.6308</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">yearly_obs</td>
+<td style="text-align: right;">-0.0267</td>
+<td style="text-align: right;">0.1453</td>
+<td style="text-align: right;">-0.1837</td>
+<td style="text-align: right;">0.8564</td>
+<td style="text-align: right;">-0.3331</td>
+<td style="text-align: right;">0.2798</td>
 </tr>
 </tbody>
 </table>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>coefs <span class="ot">=</span> <span class="fu">coef</span>(south_nj_midpoint_lm)</span>
-<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(south_nj_midpoint_temp, <span class="fu">aes</span>(<span class="at">x=</span>avg_temp, <span class="at">y=</span>dayofyear)) <span class="sc">+</span> <span class="fu">geom_point</span>() <span class="sc">+</span></span>
-<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_abline</span>(<span class="at">intercept =</span> coefs[<span class="dv">1</span>], <span class="at">slope =</span> coefs[<span class="dv">2</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output-display">
-<div>
-<figure class="figure">
-<p><img src="monarch-analysis_files/figure-html/unnamed-chunk-13-1.png" class="img-fluid figure-img" width="672"></p>
-</figure>
-</div>
-</div>
-</div>
-<div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Delmarva peninsula</span></span>
-<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>delmarva_pen_bbox  <span class="ot">&lt;-</span> <span class="fu">st_bbox</span>(</span>
-<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">c</span>(<span class="at">xmin=</span><span class="sc">-</span><span class="fl">76.470337</span>, <span class="at">ymin=</span><span class="fl">37.038520</span>, <span class="at">xmax=</span><span class="sc">-</span><span class="fl">74.981689</span>, <span class="at">ymax=</span><span class="fl">39.104543</span>),</span>
-<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">crs =</span> <span class="dv">4326</span></span>
-<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>delmarva_monarchs <span class="ot">&lt;-</span> <span class="fu">st_filter</span>(monarchs, <span class="fu">st_transform</span>(<span class="fu">st_as_sfc</span>(delmarva_pen_bbox), <span class="at">crs =</span> <span class="dv">4326</span>), <span class="at">.predicate =</span> st_intersects) <span class="sc">|&gt;</span> </span>
-<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>    <span class="fu">st_drop_geometry</span>()</span>
-<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a>delmarva_midpoints <span class="ot">&lt;-</span> <span class="fu">calculate_midpoint</span>(delmarva_monarchs)</span>
-<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(delmarva_midpoints,</span>
-<span id="cb15-13"><a href="#cb15-13" aria-hidden="true" tabindex="-1"></a>    <span class="fu">aes</span>(<span class="at">x=</span>year, <span class="at">y=</span>dayofyear)) <span class="sc">+</span></span>
-<span id="cb15-14"><a href="#cb15-14" aria-hidden="true" tabindex="-1"></a>        <span class="fu">geom_point</span>() <span class="sc">+</span></span>
-<span id="cb15-15"><a href="#cb15-15" aria-hidden="true" tabindex="-1"></a>        <span class="fu">labs</span>(<span class="at">title=</span><span class="st">"Migration Midpoint over the years - Journey North (Delmarva Peninsula)"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<details class="code-fold">
+<summary>Define and Plot Journey North Model</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>jn_model <span class="ot">&lt;-</span> <span class="fu">ggpredict</span>(south_nj_midpoint_lm, <span class="at">terms=</span><span class="st">'avg_temp'</span>)</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(jn_model, <span class="fu">aes</span>(<span class="at">x =</span> x, <span class="at">y =</span> predicted)) <span class="sc">+</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_ribbon</span>(<span class="fu">aes</span>(<span class="at">ymin =</span> conf.low, <span class="at">ymax =</span> conf.high), <span class="at">alpha =</span> <span class="fl">0.2</span>, <span class="at">fill =</span> <span class="st">'darkgreen'</span>) <span class="sc">+</span></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">color =</span> <span class="st">'darkgreen'</span>, <span class="at">linewidth =</span> <span class="fl">1.2</span>) <span class="sc">+</span></span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">data =</span> south_nj_midpoint_temp, <span class="fu">aes</span>(<span class="at">x =</span> avg_temp, <span class="at">y =</span> dayofyear)) <span class="sc">+</span> </span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"Northeast Fall Average Temperature</span><span class="sc">\n</span><span class="st">(°F)"</span>,</span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"Migration Midpoint</span><span class="sc">\n</span><span class="st">(Day of Year)"</span>,</span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"Migration midpoint relative to average NE Sept/Oct temperature</span><span class="sc">\n</span><span class="st"> 2000-2020 Journey North (Southern NJ)"</span>,</span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">subtitle =</span> <span class="st">"Adjusted for yearly observation count (held at mean 14.5)"</span></span>
+<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
 <div class="cell-output-display">
 <div>
 <figure class="figure">
@@ -550,110 +582,22 @@ window.Quarto = {
 </figure>
 </div>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>delmarva_midpoint_temp <span class="ot">&lt;-</span> <span class="fu">add_temp</span>(delmarva_midpoints, NE_avg_temp)</span>
-<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>delmarva_midpoint_lm <span class="ot">&lt;-</span> <span class="fu">lm</span>(dayofyear <span class="sc">~</span> avg_temp, delmarva_midpoint_temp)</span>
-<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(delmarva_midpoint_lm)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>
-Call:
-lm(formula = dayofyear ~ avg_temp, data = delmarva_midpoint_temp)
-
-Residuals:
-    Min      1Q  Median      3Q     Max 
--14.215  -4.817  -0.189   3.935  11.994 
-
-Coefficients:
-            Estimate Std. Error t value Pr(&gt;|t|)   
-(Intercept)  188.121     62.908   2.990  0.00915 **
-avg_temp       1.699      1.119   1.519  0.14952   
----
-Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
-
-Residual standard error: 7.509 on 15 degrees of freedom
-Multiple R-squared:  0.1333,    Adjusted R-squared:  0.07556 
-F-statistic: 2.308 on 1 and 15 DF,  p-value: 0.1495</code></pre>
-</div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>coefs <span class="ot">=</span> <span class="fu">coef</span>(delmarva_midpoint_lm)</span>
-<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(delmarva_midpoint_temp, <span class="fu">aes</span>(<span class="at">x=</span>avg_temp, <span class="at">y=</span>dayofyear)) <span class="sc">+</span> <span class="fu">geom_point</span>() <span class="sc">+</span></span>
-<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_abline</span>(<span class="at">intercept =</span> coefs[<span class="dv">1</span>], <span class="at">slope =</span> coefs[<span class="dv">2</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output-display">
-<div>
-<figure class="figure">
-<p><img src="monarch-analysis_files/figure-html/unnamed-chunk-14-2.png" class="img-fluid figure-img" width="672"></p>
-</figure>
-</div>
-</div>
-</div>
-<div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>delmarva_midpoint_temp <span class="ot">&lt;-</span> delmarva_midpoint_temp <span class="sc">|&gt;</span> </span>
-<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(<span class="at">region=</span><span class="st">"delmarva"</span>)</span>
-<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>south_nj_midpoint_temp <span class="ot">&lt;-</span>south_nj_midpoint_temp <span class="sc">|&gt;</span> <span class="fu">mutate</span>(<span class="at">region=</span><span class="st">"s_jersey"</span>)</span>
-<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>peninsula_monarchs <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(delmarva_midpoint_temp, south_nj_midpoint_temp)</span>
-<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a>peninsula_midpoint_lm <span class="ot">&lt;-</span> <span class="fu">lm</span>(dayofyear <span class="sc">~</span> avg_temp <span class="sc">*</span> region, peninsula_monarchs)</span>
-<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(peninsula_midpoint_lm)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>
-Call:
-lm(formula = dayofyear ~ avg_temp * region, data = peninsula_monarchs)
-
-Residuals:
-     Min       1Q   Median       3Q      Max 
--16.9466  -2.7759  -0.0094   4.0355  11.9938 
-
-Coefficients:
-                        Estimate Std. Error t value Pr(&gt;|t|)   
-(Intercept)              188.121     62.376   3.016   0.0049 **
-avg_temp                   1.699      1.109   1.532   0.1350   
-regions_jersey            79.849     85.368   0.935   0.3564   
-avg_temp:regions_jersey   -1.610      1.521  -1.058   0.2976   
----
-Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
-
-Residual standard error: 7.445 on 33 degrees of freedom
-Multiple R-squared:  0.3905,    Adjusted R-squared:  0.3351 
-F-statistic: 7.049 on 3 and 33 DF,  p-value: 0.0008641</code></pre>
-</div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>coefs <span class="ot">=</span> <span class="fu">coef</span>(peninsula_midpoint_lm)</span>
-<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(peninsula_monarchs,</span>
-<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">aes</span>(<span class="at">x=</span>avg_temp, <span class="at">y=</span>dayofyear, <span class="at">color=</span>region)) <span class="sc">+</span></span>
-<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_point</span>() <span class="sc">+</span></span>
-<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a>        <span class="fu">geom_abline</span>(<span class="at">intercept =</span> coefs[<span class="dv">1</span>], <span class="at">slope =</span> coefs[<span class="dv">2</span>], <span class="at">color=</span><span class="st">'red'</span>) <span class="sc">+</span></span>
-<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a>        <span class="fu">geom_abline</span>(<span class="at">intercept =</span> coefs[<span class="dv">1</span>]<span class="sc">+</span>coefs[<span class="dv">3</span>], <span class="at">slope =</span> coefs[<span class="dv">2</span>]<span class="sc">+</span>coefs[<span class="dv">4</span>], <span class="at">color=</span><span class="st">'lightblue'</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output-display">
-<div>
-<figure class="figure">
-<p><img src="monarch-analysis_files/figure-html/unnamed-chunk-15-1.png" class="img-fluid figure-img" width="672"></p>
-</figure>
-</div>
-</div>
 </div>
 </section>
-<section id="interpretation-of-results" class="level2">
-<h2 class="anchored" data-anchor-id="interpretation-of-results">Interpretation of Results</h2>
-<ul>
-<li>Significant results for long-term research site at Cape May.</li>
-<li>Not significant results from community-science data - cannot conclude evidence for hypothesis</li>
-<li>Community science data “more noisy” than long-term site. Could be due to biases in data collection rather than lack of relationship (e.g.&nbsp;Number of counts estimated for each observation)</li>
-<li>Alternatively, perhaps another variable could have a more siginficant affect on timing. e.g.&nbsp;pesticides, invasive milkweed, extreme weather events</li>
-</ul>
+<section id="interpretation-1" class="level3">
+<h3 class="anchored" data-anchor-id="interpretation-1">Interpretation</h3>
+<p>The results of the Journey North model suggest each increase in degrees Fahrenheit of average NE fall temperature delayed midpoint migration timing by almost a fifth of a day (0.18). With a relatively large p-value of 0.88, we fail to reject the null hypothesis for community science data.</p>
+</section>
+</section>
+<section id="discussion" class="level2">
+<h2 class="anchored" data-anchor-id="discussion">Discussion</h2>
+<p>While both data sources resulted in models that predicted a positive correlation between Northeastern average fall temperature and migration midpoint, the scale of that relationship and the statistical significance varied greatly.</p>
+<p>The lack of a significant correlation in the community science data could be due to biases in data collection rather than lack of relationship between temperature and migration timing. For example, this model uses counts per observation as a key aspect of calculating the midpoint of migration. Observer estimates of how many individual monarchs are present may vary greatly between community users (e.g.&nbsp;1,000 versus 5,000). Additionally, the community science data includes a much larger region than the Cape May observations. It is possible that observations from more northern or inland sections could be skewing the data and their impacts on the calculated midpoint are not reflected in the model.</p>
+<p>Alternatively, perhaps another variable could have a more siginficant affect on timing when looking at migration patterns at a broader spatial scale. Potential factors that may impact migration timing could be pesticide use, the presence of invasive milkweed or other sources of nectar, or extreme weather events.</p>
 </section>
 <section id="future-directions" class="level2">
-<h2 class="anchored" data-anchor-id="future-directions">Future directions</h2>
-<ul>
-<li>Explore trends in different regions of the monarch range/data. Look for pesticide/extreme weather data to add to model. Look into other weather summaries e.g.&nbsp;minimum temperature.</li>
-</ul>
-</section>
-<section id="questions-for-feedback" class="level2">
-<h2 class="anchored" data-anchor-id="questions-for-feedback">Questions for feedback</h2>
-<ul>
-<li>Initially I just tested the “southern new jersey” observations in a model. As a stretch goal, I included a second region, the “delmarva” penninsula (where many monarchs go after Cape May/the tip of Jersey). Does it makes sense to run both regions through one model or show them each separately with their own model?</li>
-<li>Is it acceptable to manually created a bbox of the areas of interest (the south nj/delmarva regions)? When I initially divided regions by state, the area was too wide and having observations too far apart north and south biased the data.</li>
-<li>How much of the code should be visible in the blog post? From loading libraries to reading/transforming data, to plotting graphs. Is code-fold enough? Should figures be rendered elsewhere and just pasted in?</li>
-</ul>
+<h2 class="anchored" data-anchor-id="future-directions">Future Directions</h2>
+<p>Future directions for this project would be to explore trends in different regions of the eastern monarch range and compare timing relative to northern temperature averages. Additionally, one could explore correlations with other weather summaries (e.g.&nbsp;minimum temperature). Another direction would be to include data on extreme weather or pesticide use in the surrounding region to the model. Finally, it would be interesting to explore these trends with other community science data from platforms like iNaturalist, which has an even greater user base than Journey North.</p>
 </section>
 <section id="references" class="level2 unnumbered">
 
