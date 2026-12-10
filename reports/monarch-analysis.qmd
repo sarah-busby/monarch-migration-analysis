@@ -1,7 +1,7 @@
 ---
 title: "Monitoring Monarch Migration"
 description: "Exploring temperature as a driver for changing monarch migration patterns through community science data"
-date: 11-29-2026
+date: 12-9-2026
 author:
     - name: Sarah Busby
       url: https://sarah-busby.github.io
@@ -13,21 +13,21 @@ bibliography: references.bib
 
 ![Monarch butterfly roost, Jessica Bolser/USFWS, Public Domain, https://www.fws.gov/media/monarch-butterfly-roost](../images/usfws-monarch-butterfly-roost-medium.jpg)
 
-Traveling up to 3,000 miles to reach their winter homes, Eastern monarch butterflies (_Danaus plexippus_) have one of the most unique migration patterns in the animal kingdom [@usdamonarch]. These charasmatic insects have captured the attention of scientists and the general public alike. Recent research has found peak fall migration days are shifting later in the season at long-term monitoring sights [@culbertson2021longterm]. One potenital driver is increasing temperatures along their migration route allowing them to stay longer in their northern ranges. With overwintering populations declining in central Mexico, there is concern phenological changes in monarch migration could affect the species' ability to make the journey. In this analysis, I investigate the causal relationship of temperature on the timing of fall migration through citizen science monarch observations.
+Traveling up to 3,000 miles to reach their winter homes, Eastern monarch butterflies (*Danaus plexippus*) have one of the most unique migration patterns in the animal kingdom [@usdamonarch]. These charismatic insects have captured the attention of scientists and the general public alike. Recent research has found peak fall migration days are shifting later in the season at long-term monitoring sights [@culbertson2021longterm]. One potential driver is increasing temperatures along their migration route allowing them to stay longer in their northern ranges. With overwintering populations declining in central Mexico, there is concern phenological changes in monarch migration could affect the species' ability to make the journey. In this analysis, I investigate the causal relationship of temperature on the timing of fall migration through community science monarch observations.
 
 ## Background
-Each fall, thousands of monarch pass through Cape May, New Jersey, as the peninsula forms a natural bottleneck along the eastern migration route down the Atlantic Coast. Explored in cape may observation [@culbertson2021longterm]. In their paper, they found the NE average September-October temperature as a sigificant predictor to the timing of midpoint migration. 
 
-[Journey North](https://journeynorth.org/) is one of many citizen science programs that encourages community members to record monarch (and other migratory species) sightings and upload observations to their database. The project not only encourages the public engage and take notice of the incredible animal journeys around them, but it also creates 
+Each fall, thousands of monarchs pass through Cape May, New Jersey, as the peninsula forms a natural bottleneck along the eastern migration route down the Atlantic Coast. Research from long term monitoring at this crucial site by Culbertson et al. (2021) has revealed peak fall migration has shifted later in the year by two weeks over 29 years of observation. In their paper, they found Northeast average September and October temperature was a significant predictor for the timing of migration midpoint, the day on which 50% of monarchs counted during the season had been observed. These results suggest the temperature of northern ranges may influence the timing of fall migration downstream.
 
+While there are a limited amount of long term monitoring sites for collecting data on monarch migration, community science has the potential to increase the spatial coverage for monitoring changes in migration patterns like the ones observed in Culbertson et al. One potential example of this is Journey North.
 
+[Journey North](https://journeynorth.org/) is one of many community science programs that encourages community members to record monarch (and other migratory species) sightings and upload observations to their database. The project not only encourages the public engage with nature and take notice of the incredible animal journeys around them, but it also creates a large amount of data for potential research application.
 
-- While there are limited amount of long term monitoring sites for monarchs, citizen science has the potential to increase spatial coverage for monitoring changes in migration patterns
-- Interested in seeing if the same pattern can be seen in citizen science data
+In this analysis, I will explore if the same patterns observed at the Cape May long term monitoring site can be replicated in community science observations from Journey North.
 
 ## Research question
 
-Does North East average September/October temperature affect the timing of fall monarch migration near Cape May as observed by citizen scientists?
+Does Northeast average September/October temperature affect the timing of fall monarch migration midpoint near Cape May as observed by community scientists?
 
 ## Summary of model variables and relationships (DAG)
 
@@ -35,18 +35,19 @@ Does North East average September/October temperature affect the timing of fall 
 flowchart LR
   A{NE average Sept/Oct temperature} --> B{Measured midpoint of fall migration}
   C(Year) --> A
-  C --> B
+  F(Region) --> B
+  H --> B
   A --> D(Precipitation)
   D --> B
   D --> E(Flower presence)
   E --> B
   A --> E
-  F[Region] --> A
-  F --> B
+ 
   G(Pesticide use) --> E
+  C --> H(Observer Effort)
 ```
 
-Based on previous work, I will be using the North East region's average September/October temperature as a predictor for the time of fall migration (using the day of migration midpoint as a proxy). Migration midpoint will be measured in day of the year and average temperature is in Farenheit.
+Based on previous work, I will be using the Northeast region's average September/October temperature as a predictor for the time of fall migration (using the day of migration midpoint as a proxy). Migration midpoint will be measured in day of the year and average temperature is in Farenheit.
 
 ## Statistical Model
 
@@ -56,7 +57,8 @@ $$
 \text{MigrationMidpoint} &= \beta_0 + \beta_1 \text{AvgTemp} + \beta_2 \text{Region}+\beta_3 \text{Year}+\epsilon \\
 \epsilon &\sim Normal(0, \sigma)
 \end{aligned}
-$$ 
+$$  
+
 Now that we have our model, we can prepare the data for the analysis.
 
 ## Prepare Data
@@ -64,26 +66,40 @@ Now that we have our model, we can prepare the data for the analysis.
 ```{r}
 #| output: false
 #| code-fold: true
+#| code-summary: 'Load Libraries'
+#| echo: false
 # Initialize libraries
 library(tidyverse)
 library(sf)
 library(tmap)
 library(lubridate)
+library(broom)
+library(knitr)
 library(here)
 source(here("R", "functions.R"))
 ```
 
-```{r}
-#| output: false
-#| code-fold: true
-# Read states data
-states <- st_read(here("data", "tl_2020_us_state","tl_2020_us_state.shp")) |> 
-    st_transform(crs="EPSG:4326")
-```
+### Culbertson et al. Data
+The Cape May Monarch Survay Data used in Culbertson et al. (2021) will be used to compare with the community science analysis. The raw data can be downloaded [here](https://data.mendeley.com/datasets/x33js8jt4t/1) through Mendeley Data. One row includes the date of the observation and how many monarchs were sighted during the day's survey.
 
 ```{r}
 #| output: false
 #| code-fold: true
+#| code-summary: 'Import Cape May Monarch Observations from Culbertson et al.'
+# Read Culbertson et al Cape May Monarch Data
+cape_may_monarchs <- readxl::read_excel(here("data", "Culbertsonetal_MonarchMigration_RawData.xls"), sheet="AllData") |> 
+    mutate(dayofyear = yday(date))
+```
+
+### Journey North Data
+The Journey North data come from a published data package of observations from 1996-2020 hosted on the [Environmental Data Initiative (EDI)](https://portal.edirepository.org/nis/home.jsp). Data download and metadata can be found [here](https://portal.edirepository.org/nis/mapbrowse?packageid=edi.949.1).  
+
+The data is filtered to fall monarch observations within a bounding box of southern New Jersey, centered around the Cape May region. Each row includes an individal user's observation date and an estimated count of how many monarchs they saw in that single instance.
+
+```{r}
+#| output: false
+#| code-fold: true
+#| code-summary: Import Journey North Monarch Observations
 # Read Journey North fall monarch observations
 monarchs <- read_csv(here("data", "UWMadisonArb_JNorth_Project_MonarchsAndMilkweed_1996-2020.csv")) |> 
     filter(species == "Monarch PEAK Migration") |> 
@@ -96,21 +112,8 @@ monarchs <- read_csv(here("data", "UWMadisonArb_JNorth_Project_MonarchsAndMilkwe
 ```
 
 ```{r}
-#| output: false
 #| code-fold: true
-# Read Culbertsonetal Cape May Monarch Data
-cape_may_monarchs <- readxl::read_excel(here("data", "Culbertsonetal_MonarchMigration_RawData.xls"), sheet="AllData") |> 
-    mutate(dayofyear = yday(date))
-```
-
-```{r}
-#| output: false
-#| code-fold: true
-# Read NOAA average NE temp data sep-oct
-NE_avg_temp <- read_noaa_avg_temp("NE_avg_temp_sep_oct.csv")
-```
-
-```{r}
+#| code-summary: 'Filter observations to southern NJ'
 # Filter Journey North Observations to Southern NJ
 # Set bbox
 southern_nj_bbox  <- st_bbox(
@@ -123,14 +126,43 @@ southern_nj_bbox  <- st_bbox(
   crs = 4326
 )
 
-# Filter JN monarchs to bbox
-south_nj_monarchs <- st_filter(monarchs, st_transform(st_as_sfc(southern_nj_bbox), crs = 4326), .predicate = st_intersects) |> 
-    st_drop_geometry()
+# Filter JN monarchs to bbox (keep geometry for plotting)
+south_nj_monarchs_geom <- st_filter(monarchs, st_transform(st_as_sfc(southern_nj_bbox), crs = 4326), .predicate = st_intersects)
+
+# Remove geometry for analysis
+south_nj_monarchs <- south_nj_monarchs_geom |> st_drop_geometry()
 ```
 
-## Explore data
+```{r}
+#| code-summary: 'Visualize Southern NJ Monarch Observations'
+#| code-fold: true
+#| message: false
+#| warning: false
+# Plot selected NJ observations
+tm_basemap(server='Esri.WorldTopoMap') +
+    tm_shape(south_nj_monarchs_geom) +
+    tm_dots(fill = 'orange') +
+    tm_title("Journey North Peak Fall Monarch Migration\nObservations in Southern NJ (2000-2020)")
+```
 
-### Calculate midpoint for cape may station and Journey North South Jersey data
+### NE Average Temperature Data
+The Northeast average September/October temperature data comes from NOAA's Regional Time Series Climate Modeling website. The data download and summary plot are available [here](https://www.ncei.noaa.gov/access/monitoring/climate-at-a-glance/regional/time-series/101/tavg/2/10/1992-2020). 
+
+```{r}
+#| output: false
+#| code-fold: true
+#| code-summary: 'Import NE Sep/Oct Average temperature data'
+# Read NOAA average NE temp data sep-oct
+NE_avg_temp <- read_noaa_avg_temp("NE_avg_temp_sep_oct.csv")
+```
+
+![Summary of Northeast Average September-October Temperature, [NOAA](https://www.ncei.noaa.gov/access/monitoring/climate-at-a-glance/regional/time-series/101/tavg/2/10/1992-2020)](../images/Northeast-Average-Temperature-September-October-NOAA.jpg)
+
+## Explore data
+Before conducting the analysis, let's visualize how the migration midpoint has changed overtime at the Cape May station and through Journey North Observations.
+
+### Calculate midpoint for Cape May station and Journey North South Jersey data
+To calculate the midpoint of migration, the total counts from observations each year are summed and divided in half. The day when half of the total counts have been met is measured as the midpoint date for the year.
 
 ```{r}
 # Calculate Cape May midpoint migration number for each year
@@ -144,24 +176,36 @@ south_nj_midpoints <- calculate_midpoint(south_nj_monarchs)
 
 ```{r}
 #| code-fold: true
+#| code-summary: 'Plot Migration Midpoints Over Time'
+# Set theme
+theme_set(theme_gray() +
+    theme(
+    panel.background = element_rect(fill = "#f0ce98", color = NA) 
+  ))
+
 # Plot Cape May midpoints over time
 ggplot(cape_may_midpoint,
-    aes(x=year, y=dayofyear)) +
+    aes(x = year, y = dayofyear)) +
         geom_point() +
-        labs(title="Migration Midpoint over the years - Cape May Station")
-```
+        labs(title = "Migration Midpoint over the years - Cape May Station",
+             x = "Year",
+             y = "Day of migration midpoint\n(day of year)"
+            )
 
-```{r}
-#| code-fold: true
 # Plot Journy North NJ midpoints over time
 ggplot(south_nj_midpoints,
-    aes(x=year, y=dayofyear)) +
+    aes(x = year, y = dayofyear)) +
         geom_point() +
-        labs(title="Migration Midpoint over the years - Journey North (South NJ)")
+        labs(title = "Migration Midpoint over the years - Journey North (South NJ)",
+             x = "Year",
+             y = "Day of migration midpoint\n(day of year)"
+            )
 ```
 
-## Analysis
+From the initial plots, both sources of data appear to show a delay in midpoint migration as years increase. The Cape May Station observations show a clearer trend while the Journey North data appears slightly noisier.
 
+## Analysis
+Now that we have visualized both sets of data, we can 
 ```{r}
 # Join NE avg temp to Cape May observations by year
 cape_may_midpoint_temp <- add_temp(cape_may_midpoint, NE_avg_temp)
@@ -169,11 +213,20 @@ cape_may_midpoint_temp <- add_temp(cape_may_midpoint, NE_avg_temp)
 
 ```{r}
 cape_may_midpoint_lm <- lm(dayofyear ~ avg_temp, cape_may_midpoint_temp)
-summary(cape_may_midpoint_lm)
+# Convert model summary to a clean table
+cape_may_midpoint_lm |> 
+    tidy(conf.int = TRUE) |>
+    kable(digits = 4, col.names = c("Term", "Estimate", "Std. Error", "t-stat", "p-value", "95% CI Low", "95% CI High"),
+    caption = "Linear Regression of NE Average Temperature on Monarch Migration Midpoint (Cape May Station)")
 coefs = coef(cape_may_midpoint_lm)
 
-ggplot(cape_may_midpoint_temp, aes(x=avg_temp, y=dayofyear)) + geom_point() +
-    geom_abline(intercept = coefs[1], slope = coefs[2])
+ggplot(cape_may_midpoint_temp, aes(x=avg_temp, y=dayofyear)) +
+    geom_point() +
+    geom_abline(intercept = coefs[1], slope = coefs[2]) +
+    labs(title = "Migration midpoint relative to average NE Sept/Oct temperature\n 1992-2020 Cape May Station",
+         x = "Average NE Sept/Oct temperature\n(°C)",
+         y = "Day of migration midpoint\n(day of year)"
+        )
 ```
 
 ```{r}
@@ -183,11 +236,19 @@ south_nj_midpoint_temp <- add_temp(south_nj_midpoints, NE_avg_temp)
 
 ```{r}
 south_nj_midpoint_lm <- lm(dayofyear ~ avg_temp, south_nj_midpoint_temp)
-summary(south_nj_midpoint_lm)
+south_nj_midpoint_lm |> 
+    tidy(conf.int = TRUE) |>
+    kable(digits = 4, col.names = c("Term", "Estimate", "Std. Error", "t-stat", "p-value", "95% CI Low", "95% CI High"),
+    caption = "Linear Regression of NE Average Temperature on Monarch Migration Midpoint (Journey North Southern NJ)")
 coefs = coef(south_nj_midpoint_lm)
 
-ggplot(south_nj_midpoint_temp, aes(x=avg_temp, y=dayofyear)) + geom_point() +
-    geom_abline(intercept = coefs[1], slope = coefs[2])
+ggplot(south_nj_midpoint_temp, aes(x=avg_temp, y=dayofyear)) +
+    geom_point() +
+    geom_abline(intercept = coefs[1], slope = coefs[2]) +
+    labs(title = "Migration midpoint relative to average NE Sept/Oct temperature\n 2000-2020 Journey North (Southern NJ)",
+         x = "Average NE Sept/Oct temperature\n(°C)",
+         y = "Day of migration midpoint\n(day of year)"
+        )
 ```
 
 ```{r}
@@ -223,7 +284,7 @@ delmarva_midpoint_temp <- delmarva_midpoint_temp |>
 south_nj_midpoint_temp <-south_nj_midpoint_temp |> mutate(region="s_jersey")
 peninsula_monarchs <- bind_rows(delmarva_midpoint_temp, south_nj_midpoint_temp)
 
-peninsula_midpoint_lm <- lm(dayofyear ~ avg_temp + region, peninsula_monarchs)
+peninsula_midpoint_lm <- lm(dayofyear ~ avg_temp * region, peninsula_monarchs)
 summary(peninsula_midpoint_lm)
 coefs = coef(peninsula_midpoint_lm)
 
@@ -231,16 +292,18 @@ ggplot(peninsula_monarchs,
     aes(x=avg_temp, y=dayofyear, color=region)) +
     geom_point() +
         geom_abline(intercept = coefs[1], slope = coefs[2], color='red') +
-        geom_abline(intercept = coefs[1]+coefs[3], slope = coefs[2], color='lightblue')
+        geom_abline(intercept = coefs[1]+coefs[3], slope = coefs[2]+coefs[4], color='lightblue')
 ```
 
 ## Interpretation of Results
+
 - Significant results for long-term research site at Cape May.
-- Not significant results from citizen-science data - cannot conclude evidence for hypothesis
-- Citizen science data "more noisy" than long-term site. Could be due to biases in data collection rather than lack of relationship (e.g. Number of counts estimated for each observation)
+- Not significant results from community-science data - cannot conclude evidence for hypothesis
+- Community science data "more noisy" than long-term site. Could be due to biases in data collection rather than lack of relationship (e.g. Number of counts estimated for each observation)
 - Alternatively, perhaps another variable could have a more siginficant affect on timing. e.g. pesticides, invasive milkweed, extreme weather events
 
 ## Future directions
+
 - Explore trends in different regions of the monarch range/data. Look for pesticide/extreme weather data to add to model. Look into other weather summaries e.g. minimum temperature.
 
 ## Questions for feedback
@@ -249,4 +312,4 @@ ggplot(peninsula_monarchs,
 - Is it acceptable to manually created a bbox of the areas of interest (the south nj/delmarva regions)? When I initially divided regions by state, the area was too wide and having observations too far apart north and south biased the data.
 - How much of the code should be visible in the blog post? From loading libraries to reading/transforming data, to plotting graphs. Is code-fold enough? Should figures be rendered elsewhere and just pasted in?
 
-## References  
+## References
